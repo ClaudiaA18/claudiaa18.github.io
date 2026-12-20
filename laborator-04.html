@@ -81,6 +81,10 @@
   @media print { header.site, aside, .copy { display: none; } details { border: 0; } details > div { display: block; } }
   .btn { display: inline-block; background: #2b73b7; color: #fff !important; padding: 8px 16px; border-radius: 4px; font-weight: 700; text-decoration: none !important; }
   .btn:hover { background: #1f5a93; }
+  details.demo { border: 0; background: none; margin-top: 40px; }
+  details.demo > summary { color: #bbb; font-weight: 400; font-size: .75em; padding: 2px 0; }
+  details.demo[open] > summary { border-bottom: 0; }
+  details.demo > div { padding: 6px 0 0; }
 </style>
 </head>
 <body>
@@ -248,11 +252,12 @@
   <li><a href="https://trinket.strivemath.org/embed/python" target="_blank" rel="noopener">Editorul Trinket (în browser)</a></li>
 </ul>
 
-<h3 id="demo">Jocul demo – pentru prezentarea de la început</h3>
-<p>Proiectați jocul complet la începutul orei, ca elevii să vadă ce vor construi.</p>
+<details class="demo"><summary>Pentru profesor</summary><div>
+<p>Jocul complet, de proiectat la începutul orei.</p>
 <p><a class="btn" id="demoLink" href="https://trinket.strivemath.org/embed/python" target="_blank" rel="noopener">▶ Deschide jocul demo în Trinket</a></p>
-<p class="meta">Se deschide cu codul încărcat: apăsați <b>Run</b>, apoi dați click pe fereastra jocului. Dacă butonul nu merge, copiați codul de mai jos în Trinket.</p>
-<div class="cb" data-code="FULL"></div>
+<p class="meta">Se deschide cu codul încărcat: apăsați <b>Run</b>, apoi dați click pe fereastra jocului.</p>
+<details><summary>Codul complet</summary><div><div class="cb" data-code="FULL"></div></div></details>
+</div></details>
 
 <footer>Laborator 04 · Atelier Python – Invazia spațială</footer>
 </main>
