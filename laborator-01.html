@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laborator 01 – Primul joc în Python</title>
+<style>
+  :root { --link: #2b73b7; --ink: #222; --muted: #666; --line: #ccc; --code: #f7f7f7; --head: #333; --fs: 19px; }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  [id] { scroll-margin-top: 80px; }
+  body { margin: 0; background: #fff; color: var(--ink); font: var(--fs)/1.55 "DejaVu Sans", Verdana, Arial, sans-serif; }
+  a { color: var(--link); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  header.site { background: #fff; border-bottom: 1px solid var(--line); padding: 10px 28px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 5; }
+  .brand { font-weight: 700; color: var(--head); font-size: 1.05em; }
+  .brand span { color: var(--muted); font-weight: 400; }
+  .crumbs { font-size: .78em; color: var(--muted); }
+  .tools button { font: inherit; font-size: .75em; border: 1px solid var(--line); background: #f5f5f5; border-radius: 3px; padding: 3px 10px; cursor: pointer; margin-left: 4px; }
+
+  .wrap { display: flex; gap: 32px; max-width: 1400px; margin: 0 auto; padding: 20px 28px 80px; }
+  main { flex: 1; min-width: 0; }
+  aside { flex: 0 0 260px; }
+  .toc { position: sticky; top: 70px; border: 1px solid var(--line); background: #f9f9f9; font-size: .78em; max-height: calc(100vh - 90px); overflow: auto; }
+  .toc h3 { margin: 0; padding: 6px 12px; background: #eee; border-bottom: 1px solid var(--line); font-size: 1em; }
+  .toc ul { list-style: none; margin: 0; padding: 6px 12px 10px; }
+  .toc li { margin: 3px 0; }
+  .toc li.l2 { padding-left: 14px; }
+  .toc a.on { font-weight: 700; color: #000; }
+
+  h1 { font-size: 1.9em; color: var(--head); border-bottom: 1px solid var(--line); padding-bottom: 4px; margin: 0 0 14px; }
+  h2 { font-size: 1.45em; color: var(--head); border-bottom: 1px solid var(--line); padding-bottom: 3px; margin: 38px 0 12px; }
+  h3 { font-size: 1.15em; color: var(--head); margin: 28px 0 8px; }
+  p { margin: 0 0 12px; }
+  ul, ol { margin: 0 0 12px; padding-left: 28px; }
+  li { margin: 3px 0; }
+  .meta { font-size: .82em; color: var(--muted); margin-bottom: 18px; }
+  .meta b { color: var(--ink); font-weight: 600; }
+  code { font-family: "DejaVu Sans Mono", Consolas, Menlo, monospace; font-size: .88em; background: #f2f2f2; border: 1px solid #e3e3e3; padding: 0 4px; border-radius: 2px; }
+
+  .cb { position: relative; margin: 8px 0 16px; }
+  pre { margin: 0; background: var(--code); border: 1px dashed #bbb; padding: 12px 16px; overflow-x: auto;
+        font: .86em/1.45 "DejaVu Sans Mono", Consolas, Menlo, monospace; color: #222; }
+  .fname { display: inline-block; font: .72em "DejaVu Sans Mono", Consolas, monospace; background: #e8e8e8; border: 1px solid #ccc; border-bottom: 0; padding: 2px 10px; }
+  .copy { position: absolute; right: 8px; top: 8px; font-size: .68em; border: 1px solid #bbb; background: #fff; border-radius: 3px; padding: 2px 8px; cursor: pointer; opacity: .75; }
+  .fname + pre + .copy, .fname ~ .copy { top: 30px; }
+  .copy:hover { opacity: 1; }
+  .tk-c { color: #808080; font-style: italic; }
+  .tk-s { color: #a31515; }
+  .tk-k { color: #0000c8; font-weight: 700; }
+  .tk-n { color: #098658; }
+  .tk-f { color: #795e26; }
+
+  .note { border: 1px solid; border-radius: 4px; padding: 10px 14px 10px 52px; margin: 12px 0 16px; position: relative; font-size: .95em; }
+  .note::before { position: absolute; left: 14px; top: 9px; font-size: 1.3em; }
+  .note p:last-child, .note ul:last-child { margin-bottom: 0; }
+  .note.info { background: #eef5fc; border-color: #b8d3ee; } .note.info::before { content: "ℹ️"; }
+  .note.tip { background: #eefaee; border-color: #b9dfb9; } .note.tip::before { content: "💡"; }
+  .note.imp { background: #fff6e5; border-color: #f0cf8a; } .note.imp::before { content: "⚠️"; }
+  .note.todo { background: #fdeeee; border-color: #eab5b5; } .note.todo::before { content: "📝"; }
+
+  table { border-collapse: collapse; margin: 8px 0 16px; font-size: .9em; }
+  th, td { border: 1px solid var(--line); padding: 5px 12px; text-align: left; vertical-align: top; }
+  th { background: #eee; }
+
+  .ex { border-left: 4px solid var(--link); padding-left: 16px; margin: 22px 0; }
+  .ex h3 { margin-top: 0; }
+  .pts { display: inline-block; background: var(--link); color: #fff; font-size: .7em; font-weight: 700; padding: 1px 8px; border-radius: 10px; vertical-align: middle; margin-left: 8px; }
+  .pts.bonus { background: #c0392b; }
+  .tag { display: inline-block; font-size: .68em; border: 1px solid #999; color: #555; padding: 0 6px; border-radius: 3px; vertical-align: middle; margin-left: 6px; }
+
+  details { border: 1px solid var(--line); margin: 8px 0 14px; background: #fafafa; }
+  summary { cursor: pointer; padding: 6px 12px; font-weight: 600; font-size: .9em; color: var(--link); user-select: none; }
+  details[open] summary { border-bottom: 1px solid var(--line); }
+  details > div { padding: 10px 14px 2px; }
+
+  .coord { display: block; margin: 8px 0 16px; }
+  footer { border-top: 1px solid var(--line); margin-top: 50px; padding-top: 10px; font-size: .75em; color: var(--muted); }
+  @media (max-width: 1000px) { aside { display: none; } }
+  @media print { header.site, aside, .copy { display: none; } details { border: 0; } details > div { display: block; } }
+</style>
+</head>
+<body>
+<header class="site">
+  <div>
+    <div class="brand">Atelier Python <span>· Programare de jocuri</span></div>
+    <div class="crumbs">Laboratoare › Laborator 01 – Primul joc în Python</div>
+  </div>
+  <div class="tools">
+    <button onclick="zoom(-1)">A−</button><button onclick="zoom(1)">A+</button>
+    <button onclick="toggleAll()">Arată / ascunde soluțiile</button>
+  </div>
+</header>
+
+<div class="wrap">
+<main id="main">
+
+<h1>Laborator 01 – Primul joc în Python: „Prinde mărul”</h1>
+<div class="meta">
+  <b>Durată:</b> 60 de minute &nbsp;·&nbsp; <b>Punctaj:</b> 10p + 2p bonus &nbsp;·&nbsp; <b>Mediu:</b> Python turtle, în browser &nbsp;·&nbsp; <b>Publicat:</b> 20.12.2026
+</div>
+
+<h2 id="obiective">Obiective</h2>
+<p>În urma parcurgerii acestui laborator, studentul va fi capabil să:</p>
+<ul>
+  <li>folosească modulul <code>turtle</code> pentru a desena și a anima obiecte;</li>
+  <li>înțeleagă sistemul de coordonate al ferestrei grafice;</li>
+  <li>trateze evenimente de la tastatură cu funcții (<code>def</code> + <code>onkey</code>);</li>
+  <li>implementeze o <b>buclă de joc</b> (game loop) cu <code>ontimer</code>;</li>
+  <li>detecteze coliziuni între obiecte și să gestioneze scorul și viețile;</li>
+  <li>extindă un joc existent cu reguli proprii.</li>
+</ul>
+
+<h2 id="setup">Setup</h2>
+<p>Laboratorul se lucrează integral în browser, fără instalare și fără cont:</p>
+<ol>
+  <li>Deschideți <a href="https://trinket.strivemath.org/embed/python" target="_blank" rel="noopener"><b>trinket.strivemath.org/embed/python</b></a>.</li>
+  <li>Scrieți codul în panoul din <b>stânga</b> și apăsați <b>▶ Run</b>. Rezultatul apare în <b>dreapta</b>.</li>
+  <li>Pentru a controla jocul cu tastatura, dați mai întâi <b>click pe fereastra jocului</b>.</li>
+</ol>
+<div class="note imp">
+  <p><b>Salvați-vă munca!</b> Editările rămân doar în browserul de pe calculatorul curent. La final, folosiți butonul <b>Copy</b> și păstrați codul într-un fișier sau într-un e-mail.</p>
+</div>
+<div class="note info">
+  <p>Varianta de <code>turtle</code> din browser e mai restrânsă decât cea din Python-ul instalat. <b>Nu</b> sunt disponibile <code>ecran.title()</code>, <code>shapesize()</code> și <code>onkeypress()</code>, așa că folosim <code>onkey</code>. Dacă lucrați offline în <a href="https://thonny.org" target="_blank" rel="noopener">Thonny</a>, codul merge la fel.</p>
+</div>
+
+<h2 id="teorie">Noțiuni teoretice</h2>
+
+<h3 id="t-coord">Sistemul de coordonate</h3>
+<p>Fereastra are 600 × 600 de pixeli, iar originea <code>(0, 0)</code> este în <b>centru</b>. Axa <code>x</code> crește spre dreapta, axa <code>y</code> crește în sus. Marginile sunt la <code>-300</code> și <code>300</code>.</p>
+<svg class="coord" viewBox="0 0 420 300" width="420" height="300" role="img" aria-label="Sistemul de coordonate al ferestrei">
+  <rect x="60" y="10" width="280" height="280" fill="#eef5fc" stroke="#2b73b7"/>
+  <line x1="60" y1="150" x2="340" y2="150" stroke="#888" stroke-dasharray="4 3"/>
+  <line x1="200" y1="10" x2="200" y2="290" stroke="#888" stroke-dasharray="4 3"/>
+  <circle cx="200" cy="150" r="4" fill="#222"/>
+  <text x="208" y="145" font-size="13" font-family="monospace">(0, 0)</text>
+  <text x="64" y="166" font-size="12" font-family="monospace">x = -300</text>
+  <text x="278" y="166" font-size="12" font-family="monospace">x = 300</text>
+  <text x="206" y="26" font-size="12" font-family="monospace">y = 300</text>
+  <text x="206" y="284" font-size="12" font-family="monospace">y = -300</text>
+  <circle cx="250" cy="45" r="8" fill="#d63a2a"/>
+  <text x="262" y="49" font-size="12">mărul</text>
+  <rect x="180" y="263" width="40" height="10" fill="#2e7d4f"/>
+  <text x="226" y="272" font-size="12">jucătorul (y = -250)</text>
+  <text x="352" y="154" font-size="13" font-family="monospace">x →</text>
+  <text x="192" y="8" font-size="13" font-family="monospace" dominant-baseline="hanging"></text>
+</svg>
+
+<h3 id="t-turtle">Obiecte turtle</h3>
+<p>Fiecare element din joc (jucătorul, mărul, textul cu scorul) este un obiect <code>turtle.Turtle()</code>. Îi putem schimba forma (<code>shape</code>), culoarea (<code>color</code>) și poziția (<code>goto</code>, <code>setx</code>, <code>sety</code>). Cu <code>penup()</code> obiectul se mută fără să lase urmă.</p>
+
+<h3 id="t-ev">Funcții și evenimente</h3>
+<p>O funcție (<code>def</code>) este un set de instrucțiuni cu nume. Cu <code>onkey</code> legăm o tastă de o funcție: la apăsarea tastei, funcția se execută. Fără <code>ecran.listen()</code>, fereastra nu „ascultă” tastatura.</p>
+
+<h3 id="t-loop">Bucla jocului (game loop)</h3>
+<p>Orice joc rulează într-o buclă care se repetă de zeci de ori pe secundă: <b>actualizează</b> pozițiile, <b>verifică</b> regulile (coliziuni, scor), <b>desenează</b> cadrul. La noi, <code>ecran.ontimer(joc, 20)</code> programează funcția <code>joc()</code> să ruleze din nou după 20 ms, adică aproximativ 50 de cadre pe secundă.</p>
+<p>Cu <code>ecran.tracer(0)</code> oprim desenarea automată, iar cu <code>ecran.update()</code> desenăm tot cadrul odată. Așa animația e fluidă.</p>
+
+<h3 id="t-col">Coliziuni</h3>
+<p>Mărul este „prins” dacă îndeplinește simultan două condiții:</p>
+<ul>
+  <li>pe verticală a ajuns la înălțimea jucătorului: <code>-265 &lt; y &lt; -235</code>;</li>
+  <li>pe orizontală este aproape de jucător: <code>abs(x_mar - x_jucator) &lt; 30</code>.</li>
+</ul>
+
+<h3 id="t-glob">Variabile globale</h3>
+<p>O variabilă creată în afara funcțiilor (de exemplu <code>scor</code>) poate fi <b>citită</b> din funcție, dar pentru a fi <b>modificată</b> trebuie declarată cu <code>global scor</code>. Altfel apare <code>UnboundLocalError</code>.</p>
+
+<h2 id="ex">Exerciții</h2>
+<div class="note tip"><p>Exercițiile 1–5 le facem <b>împreună</b>, pas cu pas. Rulați programul după fiecare exercițiu! Exercițiile 6–9 și bonusurile le lucrați <b>individual</b>.</p></div>
+
+<h3 id="p1" style="font-size:1.25em">Partea I – Construim jocul <span class="tag">împreună · 6p</span></h3>
+
+<div class="ex" id="ex1">
+  <h3>Exercițiul 1 – Fereastra jocului <span class="pts">0.5p</span></h3>
+  <p>Creați fereastra jocului, de 600 × 600 de pixeli, cu fundal albastru deschis.</p>
+  <div class="cb" data-code="S1"></div>
+  <div class="note imp"><p><code>setup()</code> trebuie apelat <b>înainte</b> de <code>bgcolor()</code>, altfel fundalul rămâne negru. <code>turtle.done()</code> rămâne mereu <b>ultima</b> linie din program.</p></div>
+</div>
+
+<div class="ex" id="ex2">
+  <h3>Exercițiul 2 – Jucătorul <span class="pts">1.5p</span></h3>
+  <p>Adăugați jucătorul (o țestoasă orientată în sus, în partea de jos a ecranului) și mișcarea lui cu săgețile <b>← →</b>. Jucătorul nu trebuie să iasă din ecran.</p>
+  <p>Codul se adaugă <b>înainte de</b> <code>turtle.done()</code>.</p>
+  <div class="cb" data-code="S2"></div>
+</div>
+
+<div class="ex" id="ex3">
+  <h3>Exercițiul 3 – Mărul care cade <span class="pts">1.5p</span></h3>
+  <p><b>a)</b> Imediat după <code>ecran.bgcolor(...)</code>, opriți desenarea automată:</p>
+  <div class="cb" data-code="S3a"></div>
+  <p><b>b)</b> Creați mărul într-o poziție aleatoare, în partea de sus, și bucla jocului care îl face să cadă. Când mărul iese din ecran, reapare sus.</p>
+  <div class="cb" data-code="S3"></div>
+</div>
+
+<div class="ex" id="ex4">
+  <h3>Exercițiul 4 – Scor și coliziune <span class="pts">1.5p</span></h3>
+  <p><b>a)</b> Adăugați scorul și un obiect care scrie textul, deasupra funcției <code>joc()</code>:</p>
+  <div class="cb" data-code="S4a"></div>
+  <p><b>b)</b> Înlocuiți funcția <code>joc()</code> și apelul de la final. Un măr prins crește scorul și viteza.</p>
+  <div class="cb" data-code="S4b"></div>
+</div>
+
+<div class="ex" id="ex5">
+  <h3>Exercițiul 5 – Vieți și GAME OVER <span class="pts">1p</span></h3>
+  <p>Adăugați <code>vieti = 3</code> lângă <code>scor = 0</code>. Un măr scăpat pe jos scade o viață. La 0 vieți, bucla se oprește și apare mesajul <b>GAME OVER</b>. Înlocuiți funcțiile <code>afiseaza()</code> și <code>joc()</code>:</p>
+  <div class="cb" data-code="S5"></div>
+  <details><summary>Codul complet după exercițiul 5</summary><div><div class="cb" data-code="FULL"></div></div></details>
+</div>
+
+<h3 id="p2" style="font-size:1.25em">Partea a II-a – Jocul vostru <span class="tag">individual · 4p</span></h3>
+
+<div class="ex" id="ex6">
+  <h3>Exercițiul 6 – Personalizare <span class="pts">1p</span></h3>
+  <ul>
+    <li>Schimbați culorile și formele (<code>"square"</code>, <code>"triangle"</code>, <code>"arrow"</code>, <code>"circle"</code>).</li>
+    <li>Jocul începe cu 5 vieți și viteza 2.</li>
+    <li>Sub mesajul GAME OVER se afișează scorul final.</li>
+  </ul>
+  <details class="sol"><summary>Soluție – scorul final</summary><div><div class="cb" data-code="SOL_GO"></div></div></details>
+</div>
+
+<div class="ex" id="ex7">
+  <h3>Exercițiul 7 – Bomba <span class="pts">1p</span></h3>
+  <p>Adăugați un al doilea obiect care cade: o bombă neagră. Dacă jucătorul o prinde, pierde o viață. Dacă bomba ajunge jos, reapare sus.</p>
+  <div class="note tip"><p><b>Hint:</b> copiați tot ce ține de <code>mar</code> și redenumiți în <code>bomba</code>. Porniți bomba mai sus (<code>y = 450</code>), ca să nu cadă odată cu mărul.</p></div>
+  <details class="sol"><summary>Soluție</summary><div><div class="cb" data-code="SOL_BOMBA"></div></div></details>
+</div>
+
+<div class="ex" id="ex8">
+  <h3>Exercițiul 8 – Mărul de aur <span class="pts">1p</span></h3>
+  <p>Uneori (o dată din 5) mărul apare auriu și valorează 3 puncte în loc de 1.</p>
+  <div class="note tip"><p><b>Hint:</b> <code>random.randint(1, 5) == 1</code> este adevărat cu o șansă din 5. Păstrați valoarea mărului curent într-o variabilă globală <code>puncte</code>.</p></div>
+  <details class="sol"><summary>Soluție</summary><div><div class="cb" data-code="SOL_AUR"></div></div></details>
+</div>
+
+<div class="ex" id="ex9">
+  <h3>Exercițiul 9 – Restart <span class="pts">1p</span></h3>
+  <p>După GAME OVER, tasta <b>Space</b> pornește un joc nou. În timpul jocului, tasta nu are niciun efect.</p>
+  <div class="note tip"><p><b>Hint:</b> o funcție <code>restart()</code> care readuce <code>scor</code>, <code>vieti</code> și <code>viteza</code> la valorile de start și apelează din nou <code>joc()</code>. Numele tastei este <code>"space"</code>.</p></div>
+  <details class="sol"><summary>Soluție</summary><div>
+    <p>Se adaugă după definiția funcției <code>joc()</code>, înainte de apelurile de la final.</p>
+    <div class="cb" data-code="SOL_RESTART"></div></div></details>
+</div>
+
+<h3 id="bonus" style="font-size:1.25em">Bonus <span class="tag">2p</span></h3>
+<p>Alegeți <b>oricare două</b> (câte 1p fiecare) sau propuneți o regulă proprie, discutată cu profesorul:</p>
+
+<div class="ex" id="b1">
+  <h3>B1 – Limită de viteză <span class="pts bonus">1p</span></h3>
+  <p>Viteza nu mai crește peste 12.</p>
+  <details class="sol"><summary>Soluție</summary><div><p>În <code>joc()</code>, în locul liniei <code>viteza = viteza + 0.5</code>:</p><div class="cb" data-code="SOL_VITEZA"></div></div></details>
+</div>
+<div class="ex" id="b2">
+  <h3>B2 – Control cu mouse-ul <span class="pts bonus">1p</span></h3>
+  <p>Un click în fereastră mută jucătorul pe orizontală, în dreptul click-ului.</p>
+  <details class="sol"><summary>Soluție</summary><div><div class="cb" data-code="SOL_MOUSE"></div></div></details>
+</div>
+<div class="ex" id="b3">
+  <h3>B3 – Niveluri <span class="pts bonus">1p</span></h3>
+  <p>La fiecare 10 puncte, fundalul își schimbă culoarea.</p>
+  <details class="sol"><summary>Soluție</summary><div><div class="cb" data-code="SOL_NIVEL"></div></div></details>
+</div>
+<div class="ex" id="b4">
+  <h3>B4 – Idei libere <span class="pts bonus">1p</span></h3>
+  <ul>
+    <li>Două mere care cad în același timp.</li>
+    <li>Viață bonus: o inimă (cerc roz) rară care dă +1 viață.</li>
+    <li>Mișcare și sus/jos, cu săgețile ↑ ↓.</li>
+    <li>Cel mai mare scor (highscore) păstrat între reporniri.</li>
+  </ul>
+  <div class="note tip"><p><b>Regulă generală:</b> un obiect nou înseamnă să copiați blocul mărului; o tastă nouă înseamnă o funcție nouă + <code>onkey</code>.</p></div>
+</div>
+
+<h2 id="debug">Debugging – erori frecvente</h2>
+<table>
+  <tr><th>Simptom / eroare</th><th>Cauză și rezolvare</th></tr>
+  <tr><td><code>NameError</code></td><td>Nume scris greșit (ex. <code>jucatr</code>) sau variabilă folosită înainte de a fi creată.</td></tr>
+  <tr><td><code>IndentationError</code></td><td>Spații greșite la începutul rândului. Folosiți 4 spații pe nivel.</td></tr>
+  <tr><td><code>SyntaxError</code></td><td>Lipsește <code>:</code> după <code>def</code> / <code>if</code> / <code>else</code> sau lipsește o paranteză.</td></tr>
+  <tr><td><code>UnboundLocalError</code></td><td>Lipsește <code>global scor, vieti, viteza</code> din <code>joc()</code>.</td></tr>
+  <tr><td>Fundalul e negru</td><td><code>setup()</code> e scris după <code>bgcolor()</code>. Inversați ordinea.</td></tr>
+  <tr><td>Jucătorul nu se mișcă</td><td>Nu ați dat click pe fereastra jocului sau lipsește <code>ecran.listen()</code>.</td></tr>
+  <tr><td>Nimic nu se mișcă după ex. 3</td><td>Lipsește <code>ecran.update()</code> din <code>joc()</code>.</td></tr>
+  <tr><td>Jocul accelerează singur</td><td><code>joc()</code> e apelat de două ori la final. Trebuie un singur apel.</td></tr>
+</table>
+
+<h2 id="resurse">Resurse utile</h2>
+<ul>
+  <li><a href="https://docs.python.org/3/library/turtle.html" target="_blank" rel="noopener">Documentația oficială a modulului turtle</a></li>
+  <li><a href="https://trinket.strivemath.org/embed/python" target="_blank" rel="noopener">Editorul Trinket (în browser)</a></li>
+  <li><a href="https://thonny.org" target="_blank" rel="noopener">Thonny – editor Python pentru începători (offline)</a></li>
+</ul>
+
+<footer>Laborator 01 · Atelier Python – Prinde mărul</footer>
+</main>
+
+<aside><nav class="toc" id="toc"><h3>Cuprins</h3><ul id="tocList"></ul></nav></aside>
+</div>
+
+<script>
+const S = {"S1": "import turtle\nimport random\n\n# PASUL 1 - fereastra jocului\necran = turtle.Screen()\necran.setup(600, 600)\necran.bgcolor(\"lightblue\")\n\nturtle.done()", "S2": "# PASUL 2 - jucatorul\njucator = turtle.Turtle()\njucator.shape(\"turtle\")\njucator.color(\"darkgreen\")\njucator.penup()\njucator.setheading(90)\njucator.goto(0, -250)\n\ndef stanga():\n    x = jucator.xcor() - 20\n    if x < -280:\n        x = -280\n    jucator.setx(x)\n\ndef dreapta():\n    x = jucator.xcor() + 20\n    if x > 280:\n        x = 280\n    jucator.setx(x)\n\necran.listen()\necran.onkey(stanga, \"Left\")\necran.onkey(dreapta, \"Right\")", "S3a": "ecran.tracer(0)", "S3": "# PASUL 3 - marul care cade\nmar = turtle.Turtle()\nmar.shape(\"circle\")\nmar.color(\"red\")\nmar.penup()\nmar.goto(random.randint(-280, 280), 280)\n\nviteza = 3\n\ndef mar_nou():\n    mar.goto(random.randint(-280, 280), 280)\n\n# bucla jocului - se repeta la fiecare 20 ms\ndef joc():\n    mar.sety(mar.ycor() - viteza)\n\n    if mar.ycor() < -300:\n        mar_nou()\n\n    ecran.update()\n    ecran.ontimer(joc, 20)\n\njoc()", "S4a": "# PASUL 4 - scorul\nscor = 0\n\nscris = turtle.Turtle()\nscris.hideturtle()\nscris.penup()\nscris.goto(-280, 260)\n\ndef afiseaza():\n    scris.clear()\n    scris.write(\"Scor: \" + str(scor), font=(\"Arial\", 16, \"bold\"))", "S4b": "def joc():\n    global scor, viteza\n    mar.sety(mar.ycor() - viteza)\n\n    # marul a ajuns la jucator\n    if mar.ycor() < -235 and mar.ycor() > -265 and abs(mar.xcor() - jucator.xcor()) < 30:\n        scor = scor + 1\n        viteza = viteza + 0.5\n        mar_nou()\n        afiseaza()\n\n    if mar.ycor() < -300:\n        mar_nou()\n\n    ecran.update()\n    ecran.ontimer(joc, 20)\n\nafiseaza()\njoc()", "S5": "vieti = 3\n\ndef afiseaza():\n    scris.clear()\n    scris.write(\"Scor: \" + str(scor) + \"   Vieti: \" + str(vieti), font=(\"Arial\", 16, \"bold\"))\n\ndef joc():\n    global scor, vieti, viteza\n    mar.sety(mar.ycor() - viteza)\n\n    # marul a ajuns la jucator\n    if mar.ycor() < -235 and mar.ycor() > -265 and abs(mar.xcor() - jucator.xcor()) < 30:\n        scor = scor + 1\n        viteza = viteza + 0.5\n        mar_nou()\n        afiseaza()\n\n    # PASUL 5 - marul a cazut pe jos\n    if mar.ycor() < -300:\n        vieti = vieti - 1\n        mar_nou()\n        afiseaza()\n\n    ecran.update()\n\n    if vieti > 0:\n        ecran.ontimer(joc, 20)\n    else:\n        scris.goto(0, 0)\n        scris.write(\"GAME OVER\", align=\"center\", font=(\"Arial\", 32, \"bold\"))", "SOL_BOMBA": "# dupa crearea marului\nbomba = turtle.Turtle()\nbomba.shape(\"circle\")\nbomba.color(\"black\")\nbomba.penup()\nbomba.goto(random.randint(-280, 280), 450)\n\n# in joc(), dupa mar.sety(...)\n    bomba.sety(bomba.ycor() - viteza)\n\n    if bomba.ycor() < -235 and bomba.ycor() > -265 and abs(bomba.xcor() - jucator.xcor()) < 30:\n        vieti = vieti - 1\n        bomba.goto(random.randint(-280, 280), 450)\n        afiseaza()\n\n    if bomba.ycor() < -300:\n        bomba.goto(random.randint(-280, 280), 450)", "SOL_AUR": "puncte = 1\n\ndef mar_nou():\n    global puncte\n    mar.goto(random.randint(-280, 280), 280)\n    if random.randint(1, 5) == 1:\n        mar.color(\"gold\")\n        puncte = 3\n    else:\n        mar.color(\"red\")\n        puncte = 1\n\n# in joc(), la mar prins\n        scor = scor + puncte", "SOL_RESTART": "def restart():\n    global scor, vieti, viteza\n    if vieti > 0:\n        return\n    scor = 0\n    vieti = 3\n    viteza = 3\n    scris.clear()\n    scris.goto(-280, 260)\n    mar_nou()\n    afiseaza()\n    joc()\n\necran.onkey(restart, \"space\")", "SOL_GO": "    else:\n        scris.goto(0, 0)\n        scris.write(\"GAME OVER\", align=\"center\", font=(\"Arial\", 32, \"bold\"))\n        scris.goto(0, -40)\n        scris.write(\"Scor final: \" + str(scor), align=\"center\", font=(\"Arial\", 18, \"normal\"))", "SOL_VITEZA": "        if viteza < 12:\n            viteza = viteza + 0.5", "SOL_MOUSE": "def muta(x, y):\n    if x < -280:\n        x = -280\n    if x > 280:\n        x = 280\n    jucator.setx(x)\n\necran.onscreenclick(muta)", "SOL_NIVEL": "# in joc(), la mar prins, dupa scor = scor + 1\n        if scor % 10 == 0:\n            ecran.bgcolor(random.choice([\"lightgreen\", \"pink\", \"lightyellow\", \"plum\"]))", "FULL": "import turtle\nimport random\n\n# PASUL 1 - fereastra jocului\necran = turtle.Screen()\necran.setup(600, 600)\necran.bgcolor(\"lightblue\")\necran.tracer(0)\n\n# PASUL 2 - jucatorul\njucator = turtle.Turtle()\njucator.shape(\"turtle\")\njucator.color(\"darkgreen\")\njucator.penup()\njucator.setheading(90)\njucator.goto(0, -250)\n\ndef stanga():\n    x = jucator.xcor() - 20\n    if x < -280:\n        x = -280\n    jucator.setx(x)\n\ndef dreapta():\n    x = jucator.xcor() + 20\n    if x > 280:\n        x = 280\n    jucator.setx(x)\n\necran.listen()\necran.onkey(stanga, \"Left\")\necran.onkey(dreapta, \"Right\")\n\n# PASUL 3 - marul care cade\nmar = turtle.Turtle()\nmar.shape(\"circle\")\nmar.color(\"red\")\nmar.penup()\nmar.goto(random.randint(-280, 280), 280)\n\ndef mar_nou():\n    mar.goto(random.randint(-280, 280), 280)\n\n# PASUL 4 - scorul si vietile\nscor = 0\nvieti = 3\nviteza = 3\n\nscris = turtle.Turtle()\nscris.hideturtle()\nscris.penup()\nscris.goto(-280, 260)\n\ndef afiseaza():\n    scris.clear()\n    scris.write(\"Scor: \" + str(scor) + \"   Vieti: \" + str(vieti), font=(\"Arial\", 16, \"bold\"))\n\n# bucla jocului - se repeta la fiecare 20 ms\ndef joc():\n    global scor, vieti, viteza\n    mar.sety(mar.ycor() - viteza)\n\n    # marul a ajuns la jucator\n    if mar.ycor() < -235 and mar.ycor() > -265 and abs(mar.xcor() - jucator.xcor()) < 30:\n        scor = scor + 1\n        viteza = viteza + 0.5\n        mar_nou()\n        afiseaza()\n\n    # PASUL 5 - marul a cazut pe jos\n    if mar.ycor() < -300:\n        vieti = vieti - 1\n        mar_nou()\n        afiseaza()\n\n    ecran.update()\n\n    if vieti > 0:\n        ecran.ontimer(joc, 20)\n    else:\n        scris.goto(0, 0)\n        scris.write(\"GAME OVER\", align=\"center\", font=(\"Arial\", 32, \"bold\"))\n\nafiseaza()\njoc()\nturtle.done()"};
+const KW = new Set("import from def if else elif return global for while in and or not True False None".split(" "));
+function esc(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+function hl(src) {
+  const re = /(#[^\n]*)|("(?:[^"\\\n]|\\.)*")|(\b\d+(?:\.\d+)?\b)|(\b[A-Za-z_]\w*\b)/g;
+  let out = "", last = 0, m;
+  while ((m = re.exec(src))) {
+    out += esc(src.slice(last, m.index));
+    const t = esc(m[0]);
+    if (m[1]) out += '<span class="tk-c">' + t + "</span>";
+    else if (m[2]) out += '<span class="tk-s">' + t + "</span>";
+    else if (m[3]) out += '<span class="tk-n">' + t + "</span>";
+    else if (KW.has(m[0])) out += '<span class="tk-k">' + t + "</span>";
+    else if (src[re.lastIndex] === "(") out += '<span class="tk-f">' + t + "</span>";
+    else out += t;
+    last = re.lastIndex;
+  }
+  return out + esc(src.slice(last));
+}
+
+document.querySelectorAll("[data-code]").forEach(el => {
+  const k = el.dataset.code;
+  el.innerHTML = (k === "FULL" ? '<span class="fname">prinde_marul.py</span>' : "") +
+    "<pre>" + hl(S[k]) + '</pre><button class="copy" data-k="' + k + '">Copiază</button>';
+});
+document.addEventListener("click", e => {
+  const b = e.target.closest(".copy"); if (!b) return;
+  const txt = S[b.dataset.k];
+  const done = () => { b.textContent = "Copiat ✓"; setTimeout(() => b.textContent = "Copiază", 1500); };
+  if (navigator.clipboard) navigator.clipboard.writeText(txt).then(done, () => fb(txt, done)); else fb(txt, done);
+});
+function fb(txt, done) { const t = document.createElement("textarea"); t.value = txt; document.body.appendChild(t); t.select(); try { document.execCommand("copy"); done(); } catch (e) {} t.remove(); }
+
+let fsz = 19;
+function zoom(d) { fsz = Math.max(14, Math.min(30, fsz + d * 2)); document.documentElement.style.setProperty("--fs", fsz + "px"); }
+let allOpen = false;
+function toggleAll() { allOpen = !allOpen; document.querySelectorAll("details.sol").forEach(d => d.open = allOpen); }
+
+const list = document.getElementById("tocList");
+const heads = [...document.querySelectorAll("main h2[id], main h3[id], main .ex[id] > h3")];
+const links = [];
+heads.forEach(h => {
+  const target = h.id ? h : h.parentElement;
+  const isTop = h.tagName === "H2";
+  const li = document.createElement("li");
+  li.className = isTop ? "l1" : "l2";
+  const a = document.createElement("a");
+  a.href = "#" + target.id;
+  a.textContent = h.childNodes[0].textContent.trim();
+  li.appendChild(a); list.appendChild(li);
+  links.push([target, a]);
+});
+function spy() {
+  let cur = links[0];
+  for (const l of links) if (l[0].getBoundingClientRect().top < 120) cur = l;
+  links.forEach(l => l[1].classList.toggle("on", l === cur));
+}
+document.addEventListener("scroll", spy, { passive: true }); spy();
+</script>
+</body>
+</html>
