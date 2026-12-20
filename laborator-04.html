@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laborator 04 – Invazia spațială</title>
+<style>
+  :root { --link: #2b73b7; --ink: #222; --muted: #666; --line: #ccc; --code: #f7f7f7; --head: #333; --fs: 19px; }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  [id] { scroll-margin-top: 80px; }
+  body { margin: 0; background: #fff; color: var(--ink); font: var(--fs)/1.55 "DejaVu Sans", Verdana, Arial, sans-serif; }
+  a { color: var(--link); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  header.site { background: #fff; border-bottom: 1px solid var(--line); padding: 10px 28px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 5; }
+  .brand { font-weight: 700; color: var(--head); font-size: 1.05em; }
+  .brand span { color: var(--muted); font-weight: 400; }
+  .crumbs { font-size: .78em; color: var(--muted); }
+  .tools button { font: inherit; font-size: .75em; border: 1px solid var(--line); background: #f5f5f5; border-radius: 3px; padding: 3px 10px; cursor: pointer; margin-left: 4px; }
+
+  .wrap { display: flex; gap: 32px; max-width: 1400px; margin: 0 auto; padding: 20px 28px 80px; }
+  main { flex: 1; min-width: 0; }
+  aside { flex: 0 0 260px; }
+  .toc { position: sticky; top: 70px; border: 1px solid var(--line); background: #f9f9f9; font-size: .78em; max-height: calc(100vh - 90px); overflow: auto; }
+  .toc h3 { margin: 0; padding: 6px 12px; background: #eee; border-bottom: 1px solid var(--line); font-size: 1em; }
+  .toc ul { list-style: none; margin: 0; padding: 6px 12px 10px; }
+  .toc li { margin: 3px 0; }
+  .toc li.l2 { padding-left: 14px; }
+  .toc a.on { font-weight: 700; color: #000; }
+
+  h1 { font-size: 1.9em; color: var(--head); border-bottom: 1px solid var(--line); padding-bottom: 4px; margin: 0 0 14px; }
+  h2 { font-size: 1.45em; color: var(--head); border-bottom: 1px solid var(--line); padding-bottom: 3px; margin: 38px 0 12px; }
+  h3 { font-size: 1.15em; color: var(--head); margin: 28px 0 8px; }
+  p { margin: 0 0 12px; }
+  ul, ol { margin: 0 0 12px; padding-left: 28px; }
+  li { margin: 3px 0; }
+  .meta { font-size: .82em; color: var(--muted); margin-bottom: 18px; }
+  .meta b { color: var(--ink); font-weight: 600; }
+  code { font-family: "DejaVu Sans Mono", Consolas, Menlo, monospace; font-size: .88em; background: #f2f2f2; border: 1px solid #e3e3e3; padding: 0 4px; border-radius: 2px; }
+
+  .cb { position: relative; margin: 8px 0 16px; }
+  pre { margin: 0; background: var(--code); border: 1px dashed #bbb; padding: 12px 16px; overflow-x: auto;
+        font: .86em/1.45 "DejaVu Sans Mono", Consolas, Menlo, monospace; color: #222; }
+  .fname { display: inline-block; font: .72em "DejaVu Sans Mono", Consolas, monospace; background: #e8e8e8; border: 1px solid #ccc; border-bottom: 0; padding: 2px 10px; }
+  .copy { position: absolute; right: 8px; top: 8px; font-size: .68em; border: 1px solid #bbb; background: #fff; border-radius: 3px; padding: 2px 8px; cursor: pointer; opacity: .75; }
+  .fname + pre + .copy, .fname ~ .copy { top: 30px; }
+  .copy:hover { opacity: 1; }
+  .tk-c { color: #808080; font-style: italic; }
+  .tk-s { color: #a31515; }
+  .tk-k { color: #0000c8; font-weight: 700; }
+  .tk-n { color: #098658; }
+  .tk-f { color: #795e26; }
+
+  .note { border: 1px solid; border-radius: 4px; padding: 10px 14px 10px 52px; margin: 12px 0 16px; position: relative; font-size: .95em; }
+  .note::before { position: absolute; left: 14px; top: 9px; font-size: 1.3em; }
+  .note p:last-child, .note ul:last-child { margin-bottom: 0; }
+  .note.info { background: #eef5fc; border-color: #b8d3ee; } .note.info::before { content: "ℹ️"; }
+  .note.tip { background: #eefaee; border-color: #b9dfb9; } .note.tip::before { content: "💡"; }
+  .note.imp { background: #fff6e5; border-color: #f0cf8a; } .note.imp::before { content: "⚠️"; }
+  .note.todo { background: #fdeeee; border-color: #eab5b5; } .note.todo::before { content: "📝"; }
+
+  table { border-collapse: collapse; margin: 8px 0 16px; font-size: .9em; }
+  th, td { border: 1px solid var(--line); padding: 5px 12px; text-align: left; vertical-align: top; }
+  th { background: #eee; }
+
+  .ex { border-left: 4px solid var(--link); padding-left: 16px; margin: 22px 0; }
+  .ex h3 { margin-top: 0; }
+  .pts { display: inline-block; background: var(--link); color: #fff; font-size: .7em; font-weight: 700; padding: 1px 8px; border-radius: 10px; vertical-align: middle; margin-left: 8px; }
+  .pts.bonus { background: #c0392b; }
+  .tag { display: inline-block; font-size: .68em; border: 1px solid #999; color: #555; padding: 0 6px; border-radius: 3px; vertical-align: middle; margin-left: 6px; }
+
+  details { border: 1px solid var(--line); margin: 8px 0 14px; background: #fafafa; }
+  summary { cursor: pointer; padding: 6px 12px; font-weight: 600; font-size: .9em; color: var(--link); user-select: none; }
+  details[open] summary { border-bottom: 1px solid var(--line); }
+  details > div { padding: 10px 14px 2px; }
+
+  .coord { display: block; margin: 8px 0 16px; }
+  footer { border-top: 1px solid var(--line); margin-top: 50px; padding-top: 10px; font-size: .75em; color: var(--muted); }
+  @media (max-width: 1000px) { aside { display: none; } }
+  @media print { header.site, aside, .copy { display: none; } details { border: 0; } details > div { display: block; } }
+</style>
+</head>
+<body>
+<header class="site">
+  <div>
+    <div class="brand">Atelier Python <span>· Programare de jocuri</span></div>
+    <div class="crumbs"><a href="index.html">Laboratoare</a> › Laborator 04 – Invazia spațială</div>
+  </div>
+  <div class="tools">
+    <button onclick="zoom(-1)">A−</button><button onclick="zoom(1)">A+</button>
+    <button onclick="toggleAll()">Arată / ascunde soluțiile</button>
+  </div>
+</header>
+
+<div class="wrap">
+<main id="main">
+
+<h1>Laborator 04 – Invazia spațială</h1>
+<div class="meta">
+  <b>Durată:</b> 60 de minute &nbsp;·&nbsp; <b>Punctaj:</b> 10p + 2p bonus &nbsp;·&nbsp; <b>Mediu:</b> Python turtle, în browser &nbsp;·&nbsp; <b>Cerințe:</b> <a href="laborator-03.html">Laborator 03</a>
+</div>
+
+<h2 id="obiective">Obiective</h2>
+<p>În urma parcurgerii acestui laborator, elevul va fi capabil să:</p>
+<ul>
+  <li>creeze mai multe obiecte la fel cu o buclă <code>for ... in range(...)</code>;</li>
+  <li>aplice aceleași reguli tuturor obiectelor dintr-o listă, cu <code>for</code>;</li>
+  <li>folosească o variabilă <code>True</code> / <code>False</code> pentru a ține minte o stare (glonțul e sau nu în aer);</li>
+  <li>ascundă și să reafișeze obiecte (<code>hideturtle</code>, <code>showturtle</code>);</li>
+  <li>refolosească obiectele în loc să creeze altele noi.</li>
+</ul>
+
+<h2 id="setup">Setup</h2>
+<ol>
+  <li>Deschideți <a href="https://trinket.strivemath.org/embed/python" target="_blank" rel="noopener"><b>trinket.strivemath.org/embed/python</b></a> și începeți un program nou.</li>
+  <li>Nava se mișcă cu <b>← →</b> și trage cu <b>Space</b>, după un click pe fereastra jocului.</li>
+</ol>
+
+<h2 id="teorie">Noțiuni teoretice</h2>
+
+<h3 id="t-range">Bucla for cu range</h3>
+<p><code>for i in range(5):</code> repetă instrucțiunile de 5 ori, cu <code>i</code> = 0, 1, 2, 3, 4. O folosim ca să creăm 5 inamici fără să scriem același cod de 5 ori.</p>
+<div class="cb" data-code="T_RANGE"></div>
+
+<h3 id="t-forlista">Bucla for peste o listă</h3>
+<p><code>for inamic in inamici:</code> ia pe rând fiecare inamic din listă. Tot ce scriem în buclă se aplică fiecăruia: îl mutăm în jos, verificăm dacă a fost lovit, verificăm dacă a ajuns jos.</p>
+
+<h3 id="t-bool">Variabile True / False</h3>
+<p>Avem un singur glonț. <code>glont_activ</code> ține minte dacă e în aer (<code>True</code>) sau nu (<code>False</code>). La Space tragem doar dacă <code>not glont_activ</code>, adică doar dacă glonțul nu e deja în aer.</p>
+
+<h3 id="t-reuse">Refolosirea obiectelor</h3>
+<p>Un inamic lovit nu e șters: îl mutăm din nou sus, deasupra ecranului, cu <code>inamic_nou(inamic)</code>. La fel glonțul: îl ascundem și îl folosim din nou la următoarea tragere. Așa jocul rămâne rapid, oricât ar dura.</p>
+
+<h3 id="t-dist">distance()</h3>
+<p><code>glont.distance(inamic)</code> dă distanța în pixeli dintre două obiecte. Dacă e mai mică de 20, considerăm că s-au atins. E o coliziune „rotundă”, mai simplă decât cele cu <code>abs</code> din laboratoarele trecute.</p>
+
+<h2 id="ex">Exerciții</h2>
+<div class="note tip"><p>Exercițiile 1–5 le facem <b>împreună</b>. Rulați programul după fiecare exercițiu! Exercițiile 6–9 și bonusurile le lucrați <b>individual</b>.</p></div>
+
+<h3 id="p1" style="font-size:1.25em">Partea I – Construim jocul <span class="tag">împreună · 6p</span></h3>
+
+<div class="ex" id="ex1">
+  <h3>Exercițiul 1 – Spațiul și nava <span class="pts">0.5p</span></h3>
+  <p>Creați fundalul albastru-închis și nava, un triunghi alb care se mișcă stânga-dreapta.</p>
+  <div class="cb" data-code="S1"></div>
+</div>
+
+<div class="ex" id="ex2">
+  <h3>Exercițiul 2 – Glonțul <span class="pts">1.5p</span></h3>
+  <p><b>a)</b> Imediat după <code>ecran.bgcolor("midnightblue")</code> adăugați:</p>
+  <div class="cb" data-code="S2a"></div>
+  <p><b>b)</b> Adăugați glonțul și bucla jocului, înainte de <code>turtle.done()</code>. La Space, glonțul pleacă din vârful navei.</p>
+  <div class="cb" data-code="S2"></div>
+  <div class="note info"><p>Forma glonțului e desenată culcată, de aceea îl întoarcem cu <code>setheading(90)</code>, ca pe paletele din Laboratorul 02.</p></div>
+</div>
+
+<div class="ex" id="ex3">
+  <h3>Exercițiul 3 – Inamicii <span class="pts">1.5p</span></h3>
+  <p><b>a)</b> Creați 5 inamici, deasupra funcției <code>joc()</code>. Pornesc de deasupra ecranului, la înălțimi diferite.</p>
+  <div class="cb" data-code="S3a"></div>
+  <p><b>b)</b> Înlocuiți funcția <code>joc()</code>. Inamicii coboară, iar când ajung jos reapar sus.</p>
+  <div class="cb" data-code="S3b"></div>
+</div>
+
+<div class="ex" id="ex4">
+  <h3>Exercițiul 4 – Lovitura și scorul <span class="pts">1.5p</span></h3>
+  <p><b>a)</b> Adăugați scorul și viețile, deasupra funcției <code>joc()</code>:</p>
+  <div class="cb" data-code="S4a"></div>
+  <p><b>b)</b> Înlocuiți funcția <code>joc()</code> și apelul de la final. Un inamic lovit reapare sus, iar scorul crește.</p>
+  <div class="cb" data-code="S4b"></div>
+</div>
+
+<div class="ex" id="ex5">
+  <h3>Exercițiul 5 – Vieți și GAME OVER <span class="pts">1p</span></h3>
+  <p>Înlocuiți funcția <code>joc()</code>. Fiecare inamic care ajunge jos vă costă o viață. La 0 vieți, jocul se oprește.</p>
+  <div class="cb" data-code="S5"></div>
+  <details><summary>Codul complet după exercițiul 5</summary><div><div class="cb" data-code="FULL"></div></div></details>
+</div>
+
+<h3 id="p2" style="font-size:1.25em">Partea a II-a – Jocul vostru <span class="tag">individual · 4p</span></h3>
+
+<div class="ex" id="ex6">
+  <h3>Exercițiul 6 – Coliziune cu nava <span class="pts">1p</span></h3>
+  <p>Dacă un inamic atinge nava, pierdeți o viață, iar inamicul reapare sus.</p>
+  <details class="sol"><summary>Soluție</summary><div><div class="cb" data-code="SOL_NAVA"></div></div></details>
+</div>
+
+<div class="ex" id="ex7">
+  <h3>Exercițiul 7 – Tot mai greu <span class="pts">1p</span></h3>
+  <p>La fiecare 5 inamici doborâți, toți inamicii coboară mai repede.</p>
+  <div class="note tip"><p><b>Hint:</b> <code>scor % 5 == 0</code> e adevărat pentru 5, 10, 15…</p></div>
+  <details class="sol"><summary>Soluție</summary><div><div class="cb" data-code="SOL_VITEZA"></div></div></details>
+</div>
+
+<div class="ex" id="ex8">
+  <h3>Exercițiul 8 – Armata colorată <span class="pts">1p</span></h3>
+  <p>Sunt 10 inamici, fiecare cu o culoare aleasă la întâmplare.</p>
+  <details class="sol"><summary>Soluție</summary><div><p>Înlocuiește bucla care creează inamicii:</p><div class="cb" data-code="SOL_MULTI"></div></div></details>
+</div>
+
+<div class="ex" id="ex9">
+  <h3>Exercițiul 9 – Restart <span class="pts">1p</span></h3>
+  <p>După GAME OVER, tasta <b>R</b> pornește un joc nou.</p>
+  <details class="sol"><summary>Soluție</summary><div><p>Se adaugă după definiția funcției <code>joc()</code>, înainte de apelurile de la final.</p><div class="cb" data-code="SOL_RESTART"></div></div></details>
+</div>
+
+<h3 id="bonus" style="font-size:1.25em">Bonus <span class="tag">2p</span></h3>
+<p>Alegeți <b>oricare două</b> (câte 1p fiecare) sau propuneți o idee proprie, discutată cu profesorul:</p>
+
+<div class="ex" id="b1">
+  <h3>B1 – Cer înstelat <span class="pts bonus">1p</span></h3>
+  <p>Fundalul are 60 de stele de mărimi diferite, desenate o singură dată, la început.</p>
+  <details class="sol"><summary>Soluție</summary><div><div class="cb" data-code="SOL_STELE"></div></div></details>
+</div>
+<div class="ex" id="b2">
+  <h3>B2 – Boss <span class="pts bonus">1p</span></h3>
+  <p>Un inamic special, mov, coboară încet și are nevoie de 3 lovituri. Doborât, aduce 10 puncte. Dacă ajunge jos, jocul se termină.</p>
+  <details class="sol"><summary>Soluție</summary><div><div class="cb" data-code="SOL_BOSS"></div></div></details>
+</div>
+<div class="ex" id="b3">
+  <h3>B3 – Idei libere <span class="pts bonus">1p</span></h3>
+  <ul>
+    <li>Două gloanțe în aer în același timp (o listă de gloanțe).</li>
+    <li>Inamicii se mișcă și stânga-dreapta, în zig-zag.</li>
+    <li>Viață bonus: o inimă rară care cade și trebuie prinsă.</li>
+    <li>Nivelul 2: după 20 de puncte, fundalul se schimbă și apar inamici noi.</li>
+  </ul>
+</div>
+
+<h2 id="debug">Debugging – erori frecvente</h2>
+<table>
+  <tr><th>Simptom / eroare</th><th>Cauză și rezolvare</th></tr>
+  <tr><td>Glonțul nu pleacă</td><td>Click pe fereastra jocului. Numele tastei e <code>"space"</code>, cu litere mici.</td></tr>
+  <tr><td>Glonțul apare culcat</td><td>Lipsește <code>glont.setheading(90)</code>.</td></tr>
+  <tr><td>Nu se poate trage a doua oară</td><td>Când glonțul iese sus, <code>glont_activ</code> trebuie pus înapoi pe <code>False</code>.</td></tr>
+  <tr><td>Glonțul invizibil doboară inamici</td><td>Verificarea loviturii trebuie să înceapă cu <code>if glont_activ and ...</code>.</td></tr>
+  <tr><td>Un singur inamic se mișcă</td><td>Codul de mișcare trebuie să fie <b>în interiorul</b> buclei <code>for inamic in inamici:</code> (indentat).</td></tr>
+  <tr><td><code>UnboundLocalError: glont_activ</code></td><td>Lipsește din linia <code>global</code> a funcției.</td></tr>
+</table>
+
+<h2 id="resurse">Resurse utile</h2>
+<ul>
+  <li><a href="laborator-03.html">Laborator 03 – Snake</a></li>
+  <li><a href="https://docs.python.org/3/tutorial/controlflow.html" target="_blank" rel="noopener">Bucle for și range – documentația oficială</a></li>
+  <li><a href="https://trinket.strivemath.org/embed/python" target="_blank" rel="noopener">Editorul Trinket (în browser)</a></li>
+</ul>
+
+<footer>Laborator 04 · Atelier Python – Invazia spațială</footer>
+</main>
+
+<aside><nav class="toc" id="toc"><h3>Cuprins</h3><ul id="tocList"></ul></nav></aside>
+</div>
+
+<script>
+const S = {"SOL_MULTI": "culori = [\"red\", \"orange\", \"magenta\", \"lime\", \"cyan\"]\n\nfor i in range(10):\n    inamic = turtle.Turtle()\n    inamic.shape(\"turtle\")\n    inamic.color(random.choice(culori))\n    inamic.penup()\n    inamic.setheading(270)\n    inamic.goto(random.randint(-270, 270), random.randint(300, 700))\n    inamici.append(inamic)", "S2": "# PASUL 2 - glontul\necran.register_shape(\"glont\", ((-2, -8), (2, -8), (2, 8), (-2, 8)))\n\nglont = turtle.Turtle()\nglont.shape(\"glont\")\nglont.color(\"yellow\")\nglont.penup()\nglont.setheading(90)\nglont.hideturtle()\n\nglont_activ = False\n\ndef trage():\n    global glont_activ\n    if not glont_activ:\n        glont_activ = True\n        glont.goto(nava.xcor(), nava.ycor() + 20)\n        glont.showturtle()\n\necran.onkey(trage, \"space\")\n\n# bucla jocului\ndef joc():\n    global glont_activ\n\n    # glontul urca\n    if glont_activ:\n        glont.sety(glont.ycor() + 15)\n        if glont.ycor() > 300:\n            glont_activ = False\n            glont.hideturtle()\n\n    ecran.update()\n    ecran.ontimer(joc, 20)\n\njoc()", "SOL_RESTART": "def restart():\n    global scor, vieti, viteza\n    if vieti > 0:\n        return\n    scor = 0\n    vieti = 3\n    viteza = 2\n    for inamic in inamici:\n        inamic_nou(inamic)\n    scris.clear()\n    scris.goto(-280, 260)\n    afiseaza()\n    joc()\n\necran.onkey(restart, \"r\")", "S3b": "def joc():\n    global glont_activ\n\n    # glontul urca\n    if glont_activ:\n        glont.sety(glont.ycor() + 15)\n        if glont.ycor() > 300:\n            glont_activ = False\n            glont.hideturtle()\n\n    for inamic in inamici:\n        inamic.sety(inamic.ycor() - viteza)\n\n        # inamicul ajunge jos si reapare sus\n        if inamic.ycor() < -280:\n            inamic_nou(inamic)\n\n    ecran.update()\n    ecran.ontimer(joc, 20)", "SOL_BOSS": "boss = turtle.Turtle()\nboss.shape(\"circle\")\nboss.color(\"purple\")\nboss.penup()\nboss.goto(0, 600)\nboss_vieti = 3\n\n# in joc(): adaugati boss_vieti la global, apoi dupa bucla for\n    boss.sety(boss.ycor() - 1)\n    if glont_activ and glont.distance(boss) < 20:\n        glont_activ = False\n        glont.hideturtle()\n        boss_vieti = boss_vieti - 1\n        if boss_vieti == 0:\n            scor = scor + 10\n            boss_vieti = 3\n            boss.goto(random.randint(-250, 250), 600)\n            afiseaza()\n    if boss.ycor() < -280:\n        vieti = 0", "S3a": "# PASUL 3 - inamicii\ninamici = []\n\nfor i in range(5):\n    inamic = turtle.Turtle()\n    inamic.shape(\"turtle\")\n    inamic.color(\"red\")\n    inamic.penup()\n    inamic.setheading(270)\n    inamic.goto(random.randint(-270, 270), random.randint(300, 500))\n    inamici.append(inamic)\n\ndef inamic_nou(inamic):\n    inamic.goto(random.randint(-270, 270), random.randint(300, 400))\n\nviteza = 2", "SOL_VITEZA": "# in joc(): adaugati viteza la global\n    global glont_activ, scor, vieti, viteza\n\n# in joc(), cand glontul loveste, dupa scor = scor + 1\n            if scor % 5 == 0:\n                viteza = viteza + 0.5", "S4a": "# PASUL 4 - scorul si vietile\nscor = 0\nvieti = 3\n\nscris = turtle.Turtle()\nscris.hideturtle()\nscris.color(\"white\")\nscris.penup()\nscris.goto(-280, 260)\n\ndef afiseaza():\n    scris.clear()\n    scris.write(\"Scor: \" + str(scor) + \"   Vieti: \" + str(vieti), font=(\"Arial\", 16, \"bold\"))", "S2a": "ecran.tracer(0)", "S5": "def joc():\n    global glont_activ, scor, vieti\n\n    # glontul urca\n    if glont_activ:\n        glont.sety(glont.ycor() + 15)\n        if glont.ycor() > 300:\n            glont_activ = False\n            glont.hideturtle()\n\n    for inamic in inamici:\n        inamic.sety(inamic.ycor() - viteza)\n\n        # glontul loveste inamicul\n        if glont_activ and glont.distance(inamic) < 20:\n            glont_activ = False\n            glont.hideturtle()\n            inamic_nou(inamic)\n            scor = scor + 1\n            afiseaza()\n\n        # PASUL 5 - inamicul ajunge jos si pierdem o viata\n        if inamic.ycor() < -280:\n            inamic_nou(inamic)\n            vieti = vieti - 1\n            afiseaza()\n\n    ecran.update()\n\n    if vieti > 0:\n        ecran.ontimer(joc, 20)\n    else:\n        scris.goto(0, 0)\n        scris.write(\"GAME OVER\", align=\"center\", font=(\"Arial\", 32, \"bold\"))\n        ecran.update()", "S1": "import turtle\nimport random\n\n# PASUL 1 - spatiul si nava\necran = turtle.Screen()\necran.setup(600, 600)\necran.bgcolor(\"midnightblue\")\n\nnava = turtle.Turtle()\nnava.shape(\"triangle\")\nnava.color(\"white\")\nnava.penup()\nnava.setheading(90)\nnava.goto(0, -250)\n\ndef stanga():\n    x = nava.xcor() - 20\n    if x < -280:\n        x = -280\n    nava.setx(x)\n\ndef dreapta():\n    x = nava.xcor() + 20\n    if x > 280:\n        x = 280\n    nava.setx(x)\n\necran.listen()\necran.onkey(stanga, \"Left\")\necran.onkey(dreapta, \"Right\")\n\nturtle.done()", "SOL_STELE": "# imediat dupa ecran.tracer(0)\nstea = turtle.Turtle()\nstea.hideturtle()\nstea.penup()\nstea.color(\"white\")\nfor i in range(60):\n    stea.goto(random.randint(-300, 300), random.randint(-300, 300))\n    stea.dot(random.randint(1, 4))", "S4b": "def joc():\n    global glont_activ, scor\n\n    # glontul urca\n    if glont_activ:\n        glont.sety(glont.ycor() + 15)\n        if glont.ycor() > 300:\n            glont_activ = False\n            glont.hideturtle()\n\n    for inamic in inamici:\n        inamic.sety(inamic.ycor() - viteza)\n\n        # glontul loveste inamicul\n        if glont_activ and glont.distance(inamic) < 20:\n            glont_activ = False\n            glont.hideturtle()\n            inamic_nou(inamic)\n            scor = scor + 1\n            afiseaza()\n\n        # inamicul ajunge jos si reapare sus\n        if inamic.ycor() < -280:\n            inamic_nou(inamic)\n\n    ecran.update()\n    ecran.ontimer(joc, 20)\n\nafiseaza()\njoc()", "SOL_NAVA": "# in joc(), in bucla for, dupa verificarea glontului\n        if inamic.distance(nava) < 25:\n            inamic_nou(inamic)\n            vieti = vieti - 1\n            afiseaza()", "FULL": "import turtle\nimport random\n\n# PASUL 1 - spatiul si nava\necran = turtle.Screen()\necran.setup(600, 600)\necran.bgcolor(\"midnightblue\")\necran.tracer(0)\n\nnava = turtle.Turtle()\nnava.shape(\"triangle\")\nnava.color(\"white\")\nnava.penup()\nnava.setheading(90)\nnava.goto(0, -250)\n\ndef stanga():\n    x = nava.xcor() - 20\n    if x < -280:\n        x = -280\n    nava.setx(x)\n\ndef dreapta():\n    x = nava.xcor() + 20\n    if x > 280:\n        x = 280\n    nava.setx(x)\n\necran.listen()\necran.onkey(stanga, \"Left\")\necran.onkey(dreapta, \"Right\")\n\n# PASUL 2 - glontul\necran.register_shape(\"glont\", ((-2, -8), (2, -8), (2, 8), (-2, 8)))\n\nglont = turtle.Turtle()\nglont.shape(\"glont\")\nglont.color(\"yellow\")\nglont.penup()\nglont.setheading(90)\nglont.hideturtle()\n\nglont_activ = False\n\ndef trage():\n    global glont_activ\n    if not glont_activ:\n        glont_activ = True\n        glont.goto(nava.xcor(), nava.ycor() + 20)\n        glont.showturtle()\n\necran.onkey(trage, \"space\")\n\n# PASUL 3 - inamicii\ninamici = []\n\nfor i in range(5):\n    inamic = turtle.Turtle()\n    inamic.shape(\"turtle\")\n    inamic.color(\"red\")\n    inamic.penup()\n    inamic.setheading(270)\n    inamic.goto(random.randint(-270, 270), random.randint(300, 500))\n    inamici.append(inamic)\n\ndef inamic_nou(inamic):\n    inamic.goto(random.randint(-270, 270), random.randint(300, 400))\n\nviteza = 2\n\n# PASUL 4 - scorul si vietile\nscor = 0\nvieti = 3\n\nscris = turtle.Turtle()\nscris.hideturtle()\nscris.color(\"white\")\nscris.penup()\nscris.goto(-280, 260)\n\ndef afiseaza():\n    scris.clear()\n    scris.write(\"Scor: \" + str(scor) + \"   Vieti: \" + str(vieti), font=(\"Arial\", 16, \"bold\"))\n\n# bucla jocului\ndef joc():\n    global glont_activ, scor, vieti\n\n    # glontul urca\n    if glont_activ:\n        glont.sety(glont.ycor() + 15)\n        if glont.ycor() > 300:\n            glont_activ = False\n            glont.hideturtle()\n\n    for inamic in inamici:\n        inamic.sety(inamic.ycor() - viteza)\n\n        # glontul loveste inamicul\n        if glont_activ and glont.distance(inamic) < 20:\n            glont_activ = False\n            glont.hideturtle()\n            inamic_nou(inamic)\n            scor = scor + 1\n            afiseaza()\n\n        # PASUL 5 - inamicul ajunge jos si pierdem o viata\n        if inamic.ycor() < -280:\n            inamic_nou(inamic)\n            vieti = vieti - 1\n            afiseaza()\n\n    ecran.update()\n\n    if vieti > 0:\n        ecran.ontimer(joc, 20)\n    else:\n        scris.goto(0, 0)\n        scris.write(\"GAME OVER\", align=\"center\", font=(\"Arial\", 32, \"bold\"))\n        ecran.update()\n\nafiseaza()\njoc()\nturtle.done()", "T_RANGE": "inamici = []\n\nfor i in range(5):\n    inamic = turtle.Turtle()\n    inamici.append(inamic)"};
+const KW = new Set("import from def if else elif return global for while in and or not True False None".split(" "));
+function esc(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+function hl(src) {
+  const re = /(#[^\n]*)|("(?:[^"\\\n]|\\.)*")|(\b\d+(?:\.\d+)?\b)|(\b[A-Za-z_]\w*\b)/g;
+  let out = "", last = 0, m;
+  while ((m = re.exec(src))) {
+    out += esc(src.slice(last, m.index));
+    const t = esc(m[0]);
+    if (m[1]) out += '<span class="tk-c">' + t + "</span>";
+    else if (m[2]) out += '<span class="tk-s">' + t + "</span>";
+    else if (m[3]) out += '<span class="tk-n">' + t + "</span>";
+    else if (KW.has(m[0])) out += '<span class="tk-k">' + t + "</span>";
+    else if (src[re.lastIndex] === "(") out += '<span class="tk-f">' + t + "</span>";
+    else out += t;
+    last = re.lastIndex;
+  }
+  return out + esc(src.slice(last));
+}
+
+document.querySelectorAll("[data-code]").forEach(el => {
+  const k = el.dataset.code;
+  el.innerHTML = (k === "FULL" ? '<span class="fname">invazia.py</span>' : "") +
+    "<pre>" + hl(S[k]) + '</pre><button class="copy" data-k="' + k + '">Copiază</button>';
+});
+document.addEventListener("click", e => {
+  const b = e.target.closest(".copy"); if (!b) return;
+  const txt = S[b.dataset.k];
+  const done = () => { b.textContent = "Copiat ✓"; setTimeout(() => b.textContent = "Copiază", 1500); };
+  if (navigator.clipboard) navigator.clipboard.writeText(txt).then(done, () => fb(txt, done)); else fb(txt, done);
+});
+function fb(txt, done) { const t = document.createElement("textarea"); t.value = txt; document.body.appendChild(t); t.select(); try { document.execCommand("copy"); done(); } catch (e) {} t.remove(); }
+
+let fsz = 19;
+function zoom(d) { fsz = Math.max(14, Math.min(30, fsz + d * 2)); document.documentElement.style.setProperty("--fs", fsz + "px"); }
+let allOpen = false;
+function toggleAll() { allOpen = !allOpen; document.querySelectorAll("details.sol").forEach(d => d.open = allOpen); }
+
+const list = document.getElementById("tocList");
+const heads = [...document.querySelectorAll("main h2[id], main h3[id], main .ex[id] > h3")];
+const links = [];
+heads.forEach(h => {
+  const target = h.id ? h : h.parentElement;
+  const isTop = h.tagName === "H2";
+  const li = document.createElement("li");
+  li.className = isTop ? "l1" : "l2";
+  const a = document.createElement("a");
+  a.href = "#" + target.id;
+  a.textContent = h.childNodes[0].textContent.trim();
+  li.appendChild(a); list.appendChild(li);
+  links.push([target, a]);
+});
+function spy() {
+  let cur = links[0];
+  for (const l of links) if (l[0].getBoundingClientRect().top < 120) cur = l;
+  links.forEach(l => l[1].classList.toggle("on", l === cur));
+}
+document.addEventListener("scroll", spy, { passive: true }); spy();
+</script>
+</body>
+</html>

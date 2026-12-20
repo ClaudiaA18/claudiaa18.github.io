@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laborator 05 – Spargerea zidului</title>
+<style>
+  :root { --link: #2b73b7; --ink: #222; --muted: #666; --line: #ccc; --code: #f7f7f7; --head: #333; --fs: 19px; }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  [id] { scroll-margin-top: 80px; }
+  body { margin: 0; background: #fff; color: var(--ink); font: var(--fs)/1.55 "DejaVu Sans", Verdana, Arial, sans-serif; }
+  a { color: var(--link); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  header.site { background: #fff; border-bottom: 1px solid var(--line); padding: 10px 28px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 5; }
+  .brand { font-weight: 700; color: var(--head); font-size: 1.05em; }
+  .brand span { color: var(--muted); font-weight: 400; }
+  .crumbs { font-size: .78em; color: var(--muted); }
+  .tools button { font: inherit; font-size: .75em; border: 1px solid var(--line); background: #f5f5f5; border-radius: 3px; padding: 3px 10px; cursor: pointer; margin-left: 4px; }
+
+  .wrap { display: flex; gap: 32px; max-width: 1400px; margin: 0 auto; padding: 20px 28px 80px; }
+  main { flex: 1; min-width: 0; }
+  aside { flex: 0 0 260px; }
+  .toc { position: sticky; top: 70px; border: 1px solid var(--line); background: #f9f9f9; font-size: .78em; max-height: calc(100vh - 90px); overflow: auto; }
+  .toc h3 { margin: 0; padding: 6px 12px; background: #eee; border-bottom: 1px solid var(--line); font-size: 1em; }
+  .toc ul { list-style: none; margin: 0; padding: 6px 12px 10px; }
+  .toc li { margin: 3px 0; }
+  .toc li.l2 { padding-left: 14px; }
+  .toc a.on { font-weight: 700; color: #000; }
+
+  h1 { font-size: 1.9em; color: var(--head); border-bottom: 1px solid var(--line); padding-bottom: 4px; margin: 0 0 14px; }
+  h2 { font-size: 1.45em; color: var(--head); border-bottom: 1px solid var(--line); padding-bottom: 3px; margin: 38px 0 12px; }
+  h3 { font-size: 1.15em; color: var(--head); margin: 28px 0 8px; }
+  p { margin: 0 0 12px; }
+  ul, ol { margin: 0 0 12px; padding-left: 28px; }
+  li { margin: 3px 0; }
+  .meta { font-size: .82em; color: var(--muted); margin-bottom: 18px; }
+  .meta b { color: var(--ink); font-weight: 600; }
+  code { font-family: "DejaVu Sans Mono", Consolas, Menlo, monospace; font-size: .88em; background: #f2f2f2; border: 1px solid #e3e3e3; padding: 0 4px; border-radius: 2px; }
+
+  .cb { position: relative; margin: 8px 0 16px; }
+  pre { margin: 0; background: var(--code); border: 1px dashed #bbb; padding: 12px 16px; overflow-x: auto;
+        font: .86em/1.45 "DejaVu Sans Mono", Consolas, Menlo, monospace; color: #222; }
+  .fname { display: inline-block; font: .72em "DejaVu Sans Mono", Consolas, monospace; background: #e8e8e8; border: 1px solid #ccc; border-bottom: 0; padding: 2px 10px; }
+  .copy { position: absolute; right: 8px; top: 8px; font-size: .68em; border: 1px solid #bbb; background: #fff; border-radius: 3px; padding: 2px 8px; cursor: pointer; opacity: .75; }
+  .fname + pre + .copy, .fname ~ .copy { top: 30px; }
+  .copy:hover { opacity: 1; }
+  .tk-c { color: #808080; font-style: italic; }
+  .tk-s { color: #a31515; }
+  .tk-k { color: #0000c8; font-weight: 700; }
+  .tk-n { color: #098658; }
+  .tk-f { color: #795e26; }
+
+  .note { border: 1px solid; border-radius: 4px; padding: 10px 14px 10px 52px; margin: 12px 0 16px; position: relative; font-size: .95em; }
+  .note::before { position: absolute; left: 14px; top: 9px; font-size: 1.3em; }
+  .note p:last-child, .note ul:last-child { margin-bottom: 0; }
+  .note.info { background: #eef5fc; border-color: #b8d3ee; } .note.info::before { content: "ℹ️"; }
+  .note.tip { background: #eefaee; border-color: #b9dfb9; } .note.tip::before { content: "💡"; }
+  .note.imp { background: #fff6e5; border-color: #f0cf8a; } .note.imp::before { content: "⚠️"; }
+  .note.todo { background: #fdeeee; border-color: #eab5b5; } .note.todo::before { content: "📝"; }
+
+  table { border-collapse: collapse; margin: 8px 0 16px; font-size: .9em; }
+  th, td { border: 1px solid var(--line); padding: 5px 12px; text-align: left; vertical-align: top; }
+  th { background: #eee; }
+
+  .ex { border-left: 4px solid var(--link); padding-left: 16px; margin: 22px 0; }
+  .ex h3 { margin-top: 0; }
+  .pts { display: inline-block; background: var(--link); color: #fff; font-size: .7em; font-weight: 700; padding: 1px 8px; border-radius: 10px; vertical-align: middle; margin-left: 8px; }
+  .pts.bonus { background: #c0392b; }
+  .tag { display: inline-block; font-size: .68em; border: 1px solid #999; color: #555; padding: 0 6px; border-radius: 3px; vertical-align: middle; margin-left: 6px; }
+
+  details { border: 1px solid var(--line); margin: 8px 0 14px; background: #fafafa; }
+  summary { cursor: pointer; padding: 6px 12px; font-weight: 600; font-size: .9em; color: var(--link); user-select: none; }
+  details[open] summary { border-bottom: 1px solid var(--line); }
+  details > div { padding: 10px 14px 2px; }
+
+  .coord { display: block; margin: 8px 0 16px; }
+  footer { border-top: 1px solid var(--line); margin-top: 50px; padding-top: 10px; font-size: .75em; color: var(--muted); }
+  @media (max-width: 1000px) { aside { display: none; } }
+  @media print { header.site, aside, .copy { display: none; } details { border: 0; } details > div { display: block; } }
+</style>
+</head>
+<body>
+<header class="site">
+  <div>
+    <div class="brand">Atelier Python <span>· Programare de jocuri</span></div>
+    <div class="crumbs"><a href="index.html">Laboratoare</a> › Laborator 05 – Spargerea zidului</div>
+  </div>
+  <div class="tools">
+    <button onclick="zoom(-1)">A−</button><button onclick="zoom(1)">A+</button>
+    <button onclick="toggleAll()">Arată / ascunde soluțiile</button>
+  </div>
+</header>
+
+<div class="wrap">
+<main id="main">
+
+<h1>Laborator 05 – Spargerea zidului (Breakout)</h1>
+<div class="meta">
+  <b>Durată:</b> 60 de minute &nbsp;·&nbsp; <b>Punctaj:</b> 10p + 2p bonus &nbsp;·&nbsp; <b>Mediu:</b> Python turtle, în browser &nbsp;·&nbsp; <b>Cerințe:</b> <a href="laborator-04.html">Laborator 04</a>
+</div>
+
+<h2 id="obiective">Obiective</h2>
+<p>Acest laborator recapitulează tot ce ați învățat: mingea din Pong, paleta, listele și buclele. În plus, elevul va fi capabil să:</p>
+<ul>
+  <li>folosească <b>bucle imbricate</b> (o buclă în altă buclă) pentru a construi o grilă;</li>
+  <li>aleagă un element dintr-o listă după poziție (<code>culori[rand]</code>);</li>
+  <li>scoată elemente dintr-o listă cu <code>remove</code>;</li>
+  <li>oprească o buclă mai devreme cu <code>break</code>;</li>
+  <li>trateze trei situații diferite cu <code>if / elif / else</code>.</li>
+</ul>
+
+<h2 id="setup">Setup</h2>
+<ol>
+  <li>Deschideți <a href="https://trinket.strivemath.org/embed/python" target="_blank" rel="noopener"><b>trinket.strivemath.org/embed/python</b></a> și începeți un program nou.</li>
+  <li>Paleta se mișcă cu <b>← →</b>, după un click pe fereastra jocului.</li>
+</ol>
+
+<h2 id="teorie">Noțiuni teoretice</h2>
+
+<h3 id="t-imbricate">Bucle imbricate</h3>
+<p>Zidul are 5 rânduri a câte 8 cărămizi. Bucla din exterior parcurge rândurile, iar cea din interior parcurge coloanele <b>fiecărui</b> rând. Codul din mijloc se execută de 5 × 8 = 40 de ori.</p>
+<div class="cb" data-code="T_IMBR"></div>
+<svg class="coord" viewBox="0 0 420 150" width="420" height="150" role="img" aria-label="Grila de caramizi">
+  <g font-size="11" font-family="monospace">
+    <text x="0" y="14">coloana →</text>
+    <text x="0" y="146">rand ↓</text>
+  </g>
+  <g>
+    <rect x="60" y="20" width="36" height="16" fill="red"/><rect x="102" y="20" width="36" height="16" fill="red"/><rect x="144" y="20" width="36" height="16" fill="red"/><rect x="186" y="20" width="36" height="16" fill="red"/><rect x="228" y="20" width="36" height="16" fill="red"/><rect x="270" y="20" width="36" height="16" fill="red"/><rect x="312" y="20" width="36" height="16" fill="red"/><rect x="354" y="20" width="36" height="16" fill="red"/>
+    <rect x="60" y="42" width="36" height="16" fill="orange"/><rect x="102" y="42" width="36" height="16" fill="orange"/><rect x="144" y="42" width="36" height="16" fill="orange"/><rect x="186" y="42" width="36" height="16" fill="orange"/><rect x="228" y="42" width="36" height="16" fill="orange"/><rect x="270" y="42" width="36" height="16" fill="orange"/><rect x="312" y="42" width="36" height="16" fill="orange"/><rect x="354" y="42" width="36" height="16" fill="orange"/>
+    <rect x="60" y="64" width="36" height="16" fill="gold"/><rect x="102" y="64" width="36" height="16" fill="gold"/><rect x="144" y="64" width="36" height="16" fill="gold"/><rect x="186" y="64" width="36" height="16" fill="gold"/><rect x="228" y="64" width="36" height="16" fill="gold"/><rect x="270" y="64" width="36" height="16" fill="gold"/><rect x="312" y="64" width="36" height="16" fill="gold"/><rect x="354" y="64" width="36" height="16" fill="gold"/>
+    <rect x="60" y="86" width="36" height="16" fill="green"/><rect x="102" y="86" width="36" height="16" fill="green"/><rect x="144" y="86" width="36" height="16" fill="green"/><rect x="186" y="86" width="36" height="16" fill="green"/><rect x="228" y="86" width="36" height="16" fill="green"/><rect x="270" y="86" width="36" height="16" fill="green"/><rect x="312" y="86" width="36" height="16" fill="green"/><rect x="354" y="86" width="36" height="16" fill="green"/>
+    <rect x="60" y="108" width="36" height="16" fill="deepskyblue"/><rect x="102" y="108" width="36" height="16" fill="deepskyblue"/><rect x="144" y="108" width="36" height="16" fill="deepskyblue"/><rect x="186" y="108" width="36" height="16" fill="deepskyblue"/><rect x="228" y="108" width="36" height="16" fill="deepskyblue"/><rect x="270" y="108" width="36" height="16" fill="deepskyblue"/><rect x="312" y="108" width="36" height="16" fill="deepskyblue"/><rect x="354" y="108" width="36" height="16" fill="deepskyblue"/>
+  </g>
+  <g font-size="11" font-family="monospace" fill="#333">
+    <text x="4" y="32">0</text><text x="4" y="54">1</text><text x="4" y="76">2</text><text x="4" y="98">3</text><text x="4" y="120">4</text>
+  </g>
+</svg>
+<p>Poziția fiecărei cărămizi se calculează din rând și coloană: <code>x = -245 + coloana * 70</code>, <code>y = 250 - rand * 30</code>. Culoarea vine din lista <code>culori</code>: rândul 0 e roșu, rândul 1 portocaliu etc.</p>
+
+<h3 id="t-remove">remove și break</h3>
+<p>O cărămidă lovită dispare de două ori: <b>de pe ecran</b>, cu <code>hideturtle()</code>, și <b>din listă</b>, cu <code>caramizi.remove(caramida)</code>, ca să nu mai fie verificată. Imediat după, <code>break</code> oprește bucla <code>for</code>. Mingea lovește o singură cărămidă pe cadru, iar o listă din care tocmai am scos un element nu trebuie parcursă mai departe.</p>
+
+<h3 id="t-elif">if / elif / else</h3>
+<p>La sfârșitul fiecărui cadru există trei variante: nu mai sunt vieți (GAME OVER), nu mai sunt cărămizi (AI CÂȘTIGAT) sau jocul continuă. <code>elif</code> înseamnă „altfel, dacă”: se verifică doar dacă prima condiție a fost falsă.</p>
+
+<h3 id="t-forme">Forma paletei, din nou</h3>
+<p>Ca în Pong, paleta și cărămizile au forme proprii, create cu <code>register_shape</code>. Diferența: aici le vrem <b>culcate</b> (orizontale), așa că <b>nu</b> le mai întoarcem cu <code>setheading(90)</code>.</p>
+
+<h2 id="ex">Exerciții</h2>
+<div class="note tip"><p>Exercițiile 1–5 le facem <b>împreună</b>. Rulați programul după fiecare exercițiu! Exercițiile 6–9 și bonusurile le lucrați <b>individual</b>.</p></div>
+
+<h3 id="p1" style="font-size:1.25em">Partea I – Construim jocul <span class="tag">împreună · 6p</span></h3>
+
+<div class="ex" id="ex1">
+  <h3>Exercițiul 1 – Terenul, paleta și bucla <span class="pts">0.5p</span></h3>
+  <p>De data asta pornim direct cu bucla jocului, pe care o cunoașteți deja. Paleta se mișcă stânga-dreapta.</p>
+  <div class="cb" data-code="S1"></div>
+</div>
+
+<div class="ex" id="ex2">
+  <h3>Exercițiul 2 – Zidul <span class="pts">1.5p</span></h3>
+  <p>Construiți zidul de 40 de cărămizi colorate. Codul se adaugă <b>deasupra</b> funcției <code>joc()</code>.</p>
+  <div class="cb" data-code="S2"></div>
+</div>
+
+<div class="ex" id="ex3">
+  <h3>Exercițiul 3 – Mingea <span class="pts">1.5p</span></h3>
+  <p><b>a)</b> Adăugați mingea, deasupra funcției <code>joc()</code>:</p>
+  <div class="cb" data-code="S3a"></div>
+  <p><b>b)</b> Înlocuiți funcția <code>joc()</code>. Mingea ricoșează din pereți și din paletă, ca în Pong.</p>
+  <div class="cb" data-code="S3b"></div>
+  <div class="note tip"><p>Deocamdată mingea trece prin cărămizi și se pierde jos. Rezolvăm la exercițiile 4 și 5.</p></div>
+</div>
+
+<div class="ex" id="ex4">
+  <h3>Exercițiul 4 – Spargem cărămizi <span class="pts">1.5p</span></h3>
+  <p>În funcția <code>joc()</code>, imediat <b>după</b> verificarea paletei și <b>înainte</b> de <code>ecran.update()</code>, adăugați:</p>
+  <div class="cb" data-code="S4"></div>
+</div>
+
+<div class="ex" id="ex5">
+  <h3>Exercițiul 5 – Scor, vieți, final <span class="pts">1p</span></h3>
+  <p><b>a)</b> Adăugați scorul și mesajele, deasupra funcției <code>joc()</code>:</p>
+  <div class="cb" data-code="S5a"></div>
+  <p><b>b)</b> Înlocuiți funcția <code>joc()</code> și apelul de la final:</p>
+  <div class="cb" data-code="S5b"></div>
+  <details><summary>Codul complet după exercițiul 5</summary><div><div class="cb" data-code="FULL"></div></div></details>
+</div>
+
+<h3 id="p2" style="font-size:1.25em">Partea a II-a – Jocul vostru <span class="tag">individual · 4p</span></h3>
+
+<div class="ex" id="ex6">
+  <h3>Exercițiul 6 – Unghiul depinde de paletă <span class="pts">1p</span></h3>
+  <p>Ați observat că mingea repetă mereu același drum? Faceți ca unghiul să depindă de locul în care mingea lovește paleta: la margine pleacă mai oblic, la mijloc aproape drept în sus.</p>
+  <details class="sol"><summary>Soluție</summary><div><div class="cb" data-code="SOL_UNGHI"></div></div></details>
+</div>
+
+<div class="ex" id="ex7">
+  <h3>Exercițiul 7 – Puncte pe rânduri <span class="pts">1p</span></h3>
+  <p>Cărămizile de sus valorează mai mult: rândul roșu 5 puncte, cel albastru 1 punct.</p>
+  <div class="note tip"><p><b>Hint:</b> rândul se poate calcula înapoi din poziție: <code>int((250 - caramida.ycor()) / 30)</code>.</p></div>
+  <details class="sol"><summary>Soluție</summary><div><div class="cb" data-code="SOL_PUNCTE"></div></div></details>
+</div>
+
+<div class="ex" id="ex8">
+  <h3>Exercițiul 8 – Start cu Space <span class="pts">1p</span></h3>
+  <p>Mingea stă pe loc până apăsați <b>Space</b>, la început și după fiecare viață pierdută.</p>
+  <details class="sol"><summary>Soluție</summary><div><div class="cb" data-code="SOL_START"></div></div></details>
+</div>
+
+<div class="ex" id="ex9">
+  <h3>Exercițiul 9 – Tot mai repede <span class="pts">1p</span></h3>
+  <p>La fiecare 10 cărămizi sparte, mingea urcă și coboară mai repede.</p>
+  <details class="sol"><summary>Soluție</summary><div><div class="cb" data-code="SOL_VITEZA"></div></div></details>
+</div>
+
+<h3 id="bonus" style="font-size:1.25em">Bonus <span class="tag">2p</span></h3>
+<p>Alegeți <b>oricare două</b> (câte 1p fiecare) sau propuneți o idee proprie, discutată cu profesorul:</p>
+
+<div class="ex" id="b1">
+  <h3>B1 – Nivelul următor <span class="pts bonus">1p</span></h3>
+  <p>Când zidul e gol, se reconstruiește, iar mingea e mai rapidă.</p>
+  <div class="note tip"><p><b>Hint:</b> mutați buclele imbricate într-o funcție <code>construieste_zid()</code>, ca să o puteți apela din nou.</p></div>
+  <details class="sol"><summary>Soluție</summary><div><div class="cb" data-code="SOL_NIVEL"></div></div></details>
+</div>
+<div class="ex" id="b2">
+  <h3>B2 – Viață bonus <span class="pts bonus">1p</span></h3>
+  <p>O dată din 10, o cărămidă spartă vă dă o viață în plus.</p>
+  <details class="sol"><summary>Soluție</summary><div><div class="cb" data-code="SOL_BONUS"></div></div></details>
+</div>
+<div class="ex" id="b3">
+  <h3>B3 – Idei libere <span class="pts bonus">1p</span></h3>
+  <ul>
+    <li>Cărămizi gri, indestructibile, printre cele colorate.</li>
+    <li>Paleta se micșorează după 20 de puncte (o formă nouă cu <code>register_shape</code>).</li>
+    <li>Două mingi în joc în același timp.</li>
+    <li>Un zid în altă formă: piramidă, tablă de șah, inițialele voastre.</li>
+  </ul>
+</div>
+
+<h2 id="debug">Debugging – erori frecvente</h2>
+<table>
+  <tr><th>Simptom / eroare</th><th>Cauză și rezolvare</th></tr>
+  <tr><td>Paleta sau cărămizile sunt verticale</td><td>Nu folosiți <code>setheading(90)</code> aici. Forma e deja orizontală.</td></tr>
+  <tr><td>Toate cărămizile sunt una peste alta</td><td><code>goto</code> trebuie să folosească <code>rand</code> și <code>coloana</code>, din interiorul ambelor bucle.</td></tr>
+  <tr><td><code>IndexError</code> la culori</td><td>Lista <code>culori</code> are 5 elemente, deci pot fi doar 5 rânduri (sau adăugați culori).</td></tr>
+  <tr><td>Cărămida dispare, dar mingea tot o mai „lovește”</td><td>Lipsește <code>caramizi.remove(caramida)</code>.</td></tr>
+  <tr><td>Mingea sparge mai multe cărămizi deodată și se comportă ciudat</td><td>Lipsește <code>break</code> după <code>remove</code>.</td></tr>
+  <tr><td>Mesajul de final nu apare</td><td>Lipsește <code>ecran.update()</code> din funcția <code>mesaj()</code>.</td></tr>
+</table>
+
+<h2 id="resurse">Resurse utile</h2>
+<ul>
+  <li><a href="laborator-02.html">Laborator 02 – Pong (mingea și paleta)</a></li>
+  <li><a href="laborator-04.html">Laborator 04 – Invazia spațială</a></li>
+  <li><a href="https://trinket.strivemath.org/embed/python" target="_blank" rel="noopener">Editorul Trinket (în browser)</a></li>
+</ul>
+
+<footer>Laborator 05 · Atelier Python – Spargerea zidului</footer>
+</main>
+
+<aside><nav class="toc" id="toc"><h3>Cuprins</h3><ul id="tocList"></ul></nav></aside>
+</div>
+
+<script>
+const S = {"SOL_UNGHI": "# in joc(), la lovirea paletei, dupa dy = -dy\n        dx = (minge.xcor() - paleta.xcor()) / 10", "SOL_BONUS": "import random\n\n# in joc(), la lovirea unei caramizi, dupa scor = scor + 1\n            if random.randint(1, 10) == 1:\n                vieti = vieti + 1", "S2": "# PASUL 2 - zidul de caramizi\necran.register_shape(\"caramida\", ((-10, -30), (10, -30), (10, 30), (-10, 30)))\n\nculori = [\"red\", \"orange\", \"yellow\", \"green\", \"deepskyblue\"]\ncaramizi = []\n\nfor rand in range(5):\n    for coloana in range(8):\n        caramida = turtle.Turtle()\n        caramida.shape(\"caramida\")\n        caramida.color(culori[rand])\n        caramida.penup()\n        caramida.goto(-245 + coloana * 70, 250 - rand * 30)\n        caramizi.append(caramida)", "S4": "    # PASUL 4 - mingea loveste o caramida\n    for caramida in caramizi:\n        if abs(minge.xcor() - caramida.xcor()) < 40 and abs(minge.ycor() - caramida.ycor()) < 20:\n            dy = -dy\n            caramida.hideturtle()\n            caramizi.remove(caramida)\n            break", "SOL_NIVEL": "def construieste_zid():\n    for rand in range(5):\n        for coloana in range(8):\n            caramida = turtle.Turtle()\n            caramida.shape(\"caramida\")\n            caramida.color(culori[rand])\n            caramida.penup()\n            caramida.goto(-245 + coloana * 70, 250 - rand * 30)\n            caramizi.append(caramida)\n\nconstruieste_zid()\n\n# in joc(), in locul mesajului AI CASTIGAT\n    elif len(caramizi) == 0:\n        construieste_zid()\n        minge.goto(0, -100)\n        dy = 6\n        ecran.ontimer(joc, 20)", "S5a": "# PASUL 5 - scorul si vietile\nscor = 0\nvieti = 3\n\nscris = turtle.Turtle()\nscris.hideturtle()\nscris.color(\"white\")\nscris.penup()\nscris.goto(-280, -295)\n\ndef afiseaza():\n    scris.clear()\n    scris.write(\"Scor: \" + str(scor) + \"   Vieti: \" + str(vieti), font=(\"Arial\", 14, \"bold\"))\n\ndef mesaj(text):\n    scris.goto(0, 0)\n    scris.write(text, align=\"center\", font=(\"Arial\", 32, \"bold\"))\n    ecran.update()", "S3b": "def joc():\n    global dx, dy\n    minge.goto(minge.xcor() + dx, minge.ycor() + dy)\n\n    # peretii din stanga, dreapta si de sus\n    if minge.xcor() > 290 and dx > 0:\n        dx = -dx\n    if minge.xcor() < -290 and dx < 0:\n        dx = -dx\n    if minge.ycor() > 290 and dy > 0:\n        dy = -dy\n\n    # mingea loveste paleta\n    if minge.ycor() < -230 and minge.ycor() > -250 and abs(minge.xcor() - paleta.xcor()) < 60 and dy < 0:\n        dy = -dy\n\n    ecran.update()\n    ecran.ontimer(joc, 20)", "S5b": "def joc():\n    global dx, dy, scor, vieti\n    minge.goto(minge.xcor() + dx, minge.ycor() + dy)\n\n    # peretii din stanga, dreapta si de sus\n    if minge.xcor() > 290 and dx > 0:\n        dx = -dx\n    if minge.xcor() < -290 and dx < 0:\n        dx = -dx\n    if minge.ycor() > 290 and dy > 0:\n        dy = -dy\n\n    # mingea loveste paleta\n    if minge.ycor() < -230 and minge.ycor() > -250 and abs(minge.xcor() - paleta.xcor()) < 60 and dy < 0:\n        dy = -dy\n\n    # mingea loveste o caramida\n    for caramida in caramizi:\n        if abs(minge.xcor() - caramida.xcor()) < 40 and abs(minge.ycor() - caramida.ycor()) < 20:\n            dy = -dy\n            caramida.hideturtle()\n            caramizi.remove(caramida)\n            scor = scor + 1\n            afiseaza()\n            break\n\n    # PASUL 5 - mingea cade\n    if minge.ycor() < -300:\n        vieti = vieti - 1\n        afiseaza()\n        minge.goto(0, -100)\n        dy = 4\n\n    ecran.update()\n\n    if vieti == 0:\n        mesaj(\"GAME OVER\")\n    elif len(caramizi) == 0:\n        mesaj(\"AI CASTIGAT!\")\n    else:\n        ecran.ontimer(joc, 20)\n\nafiseaza()\njoc()", "S3a": "# PASUL 3 - mingea\nminge = turtle.Turtle()\nminge.shape(\"circle\")\nminge.color(\"white\")\nminge.penup()\nminge.goto(0, -100)\n\ndx = 3\ndy = 4", "SOL_VITEZA": "# in joc(), la lovirea unei caramizi, dupa scor = scor + 1\n            if scor % 10 == 0:\n                if dy > 0:\n                    dy = dy + 1\n                else:\n                    dy = dy - 1", "SOL_START": "pornit = False\n\ndef porneste():\n    global pornit\n    pornit = True\n\necran.onkey(porneste, \"space\")\n\n# in joc(): adaugati pornit la global\n    global dx, dy, scor, vieti, pornit\n\n# in joc(), chiar dupa linia global\n    if not pornit:\n        ecran.update()\n        ecran.ontimer(joc, 20)\n        return\n\n# PASUL 5 - mingea cade: dupa minge.goto(0, -100)\n        pornit = False", "S1": "import turtle\n\n# PASUL 1 - terenul si paleta\necran = turtle.Screen()\necran.setup(600, 600)\necran.bgcolor(\"black\")\necran.tracer(0)\n\necran.register_shape(\"paleta\", ((-10, -50), (10, -50), (10, 50), (-10, 50)))\n\npaleta = turtle.Turtle()\npaleta.shape(\"paleta\")\npaleta.color(\"white\")\npaleta.penup()\npaleta.goto(0, -250)\n\ndef stanga():\n    x = paleta.xcor() - 30\n    if x < -250:\n        x = -250\n    paleta.setx(x)\n\ndef dreapta():\n    x = paleta.xcor() + 30\n    if x > 250:\n        x = 250\n    paleta.setx(x)\n\necran.listen()\necran.onkey(stanga, \"Left\")\necran.onkey(dreapta, \"Right\")\n\n# bucla jocului\ndef joc():\n    ecran.update()\n    ecran.ontimer(joc, 20)\n\njoc()\nturtle.done()", "SOL_PUNCTE": "# in joc(), la lovirea unei caramizi, in locul liniei scor = scor + 1\n            rand = int((250 - caramida.ycor()) / 30)\n            scor = scor + 5 - rand", "FULL": "import turtle\n\n# PASUL 1 - terenul si paleta\necran = turtle.Screen()\necran.setup(600, 600)\necran.bgcolor(\"black\")\necran.tracer(0)\n\necran.register_shape(\"paleta\", ((-10, -50), (10, -50), (10, 50), (-10, 50)))\n\npaleta = turtle.Turtle()\npaleta.shape(\"paleta\")\npaleta.color(\"white\")\npaleta.penup()\npaleta.goto(0, -250)\n\ndef stanga():\n    x = paleta.xcor() - 30\n    if x < -250:\n        x = -250\n    paleta.setx(x)\n\ndef dreapta():\n    x = paleta.xcor() + 30\n    if x > 250:\n        x = 250\n    paleta.setx(x)\n\necran.listen()\necran.onkey(stanga, \"Left\")\necran.onkey(dreapta, \"Right\")\n\n# PASUL 2 - zidul de caramizi\necran.register_shape(\"caramida\", ((-10, -30), (10, -30), (10, 30), (-10, 30)))\n\nculori = [\"red\", \"orange\", \"yellow\", \"green\", \"deepskyblue\"]\ncaramizi = []\n\nfor rand in range(5):\n    for coloana in range(8):\n        caramida = turtle.Turtle()\n        caramida.shape(\"caramida\")\n        caramida.color(culori[rand])\n        caramida.penup()\n        caramida.goto(-245 + coloana * 70, 250 - rand * 30)\n        caramizi.append(caramida)\n\n# PASUL 3 - mingea\nminge = turtle.Turtle()\nminge.shape(\"circle\")\nminge.color(\"white\")\nminge.penup()\nminge.goto(0, -100)\n\ndx = 3\ndy = 4\n\n# PASUL 5 - scorul si vietile\nscor = 0\nvieti = 3\n\nscris = turtle.Turtle()\nscris.hideturtle()\nscris.color(\"white\")\nscris.penup()\nscris.goto(-280, -295)\n\ndef afiseaza():\n    scris.clear()\n    scris.write(\"Scor: \" + str(scor) + \"   Vieti: \" + str(vieti), font=(\"Arial\", 14, \"bold\"))\n\ndef mesaj(text):\n    scris.goto(0, 0)\n    scris.write(text, align=\"center\", font=(\"Arial\", 32, \"bold\"))\n    ecran.update()\n\n# bucla jocului\ndef joc():\n    global dx, dy, scor, vieti\n    minge.goto(minge.xcor() + dx, minge.ycor() + dy)\n\n    # peretii din stanga, dreapta si de sus\n    if minge.xcor() > 290 and dx > 0:\n        dx = -dx\n    if minge.xcor() < -290 and dx < 0:\n        dx = -dx\n    if minge.ycor() > 290 and dy > 0:\n        dy = -dy\n\n    # mingea loveste paleta\n    if minge.ycor() < -230 and minge.ycor() > -250 and abs(minge.xcor() - paleta.xcor()) < 60 and dy < 0:\n        dy = -dy\n\n    # mingea loveste o caramida\n    for caramida in caramizi:\n        if abs(minge.xcor() - caramida.xcor()) < 40 and abs(minge.ycor() - caramida.ycor()) < 20:\n            dy = -dy\n            caramida.hideturtle()\n            caramizi.remove(caramida)\n            scor = scor + 1\n            afiseaza()\n            break\n\n    # PASUL 5 - mingea cade\n    if minge.ycor() < -300:\n        vieti = vieti - 1\n        afiseaza()\n        minge.goto(0, -100)\n        dy = 4\n\n    ecran.update()\n\n    if vieti == 0:\n        mesaj(\"GAME OVER\")\n    elif len(caramizi) == 0:\n        mesaj(\"AI CASTIGAT!\")\n    else:\n        ecran.ontimer(joc, 20)\n\nafiseaza()\njoc()\nturtle.done()", "T_IMBR": "for rand in range(5):\n    for coloana in range(8):\n        caramida = turtle.Turtle()\n        caramida.goto(-245 + coloana * 70, 250 - rand * 30)"};
+const KW = new Set("import from def if else elif return global for while in and or not True False None".split(" "));
+function esc(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+function hl(src) {
+  const re = /(#[^\n]*)|("(?:[^"\\\n]|\\.)*")|(\b\d+(?:\.\d+)?\b)|(\b[A-Za-z_]\w*\b)/g;
+  let out = "", last = 0, m;
+  while ((m = re.exec(src))) {
+    out += esc(src.slice(last, m.index));
+    const t = esc(m[0]);
+    if (m[1]) out += '<span class="tk-c">' + t + "</span>";
+    else if (m[2]) out += '<span class="tk-s">' + t + "</span>";
+    else if (m[3]) out += '<span class="tk-n">' + t + "</span>";
+    else if (KW.has(m[0])) out += '<span class="tk-k">' + t + "</span>";
+    else if (src[re.lastIndex] === "(") out += '<span class="tk-f">' + t + "</span>";
+    else out += t;
+    last = re.lastIndex;
+  }
+  return out + esc(src.slice(last));
+}
+
+document.querySelectorAll("[data-code]").forEach(el => {
+  const k = el.dataset.code;
+  el.innerHTML = (k === "FULL" ? '<span class="fname">zid.py</span>' : "") +
+    "<pre>" + hl(S[k]) + '</pre><button class="copy" data-k="' + k + '">Copiază</button>';
+});
+document.addEventListener("click", e => {
+  const b = e.target.closest(".copy"); if (!b) return;
+  const txt = S[b.dataset.k];
+  const done = () => { b.textContent = "Copiat ✓"; setTimeout(() => b.textContent = "Copiază", 1500); };
+  if (navigator.clipboard) navigator.clipboard.writeText(txt).then(done, () => fb(txt, done)); else fb(txt, done);
+});
+function fb(txt, done) { const t = document.createElement("textarea"); t.value = txt; document.body.appendChild(t); t.select(); try { document.execCommand("copy"); done(); } catch (e) {} t.remove(); }
+
+let fsz = 19;
+function zoom(d) { fsz = Math.max(14, Math.min(30, fsz + d * 2)); document.documentElement.style.setProperty("--fs", fsz + "px"); }
+let allOpen = false;
+function toggleAll() { allOpen = !allOpen; document.querySelectorAll("details.sol").forEach(d => d.open = allOpen); }
+
+const list = document.getElementById("tocList");
+const heads = [...document.querySelectorAll("main h2[id], main h3[id], main .ex[id] > h3")];
+const links = [];
+heads.forEach(h => {
+  const target = h.id ? h : h.parentElement;
+  const isTop = h.tagName === "H2";
+  const li = document.createElement("li");
+  li.className = isTop ? "l1" : "l2";
+  const a = document.createElement("a");
+  a.href = "#" + target.id;
+  a.textContent = h.childNodes[0].textContent.trim();
+  li.appendChild(a); list.appendChild(li);
+  links.push([target, a]);
+});
+function spy() {
+  let cur = links[0];
+  for (const l of links) if (l[0].getBoundingClientRect().top < 120) cur = l;
+  links.forEach(l => l[1].classList.toggle("on", l === cur));
+}
+document.addEventListener("scroll", spy, { passive: true }); spy();
+</script>
+</body>
+</html>
