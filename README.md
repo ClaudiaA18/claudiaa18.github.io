@@ -7,6 +7,7 @@ Laboratoare de programare în Python pentru elevi, lucrate direct în browser, f
 | Nr. | Titlu | Concepte |
 |---|---|---|
 | 01 | [Primul joc în Python: „Prinde mărul”](laborator-01.html) | turtle, funcții, evenimente, bucla jocului, coliziuni, scor și vieți |
+| 02 | [Pong pentru doi jucători](laborator-02.html) | viteza dx, dy, ricoșeu, funcții cu parametri, while, doi jucători |
 
 ## Cum se lucrează
 
@@ -20,3 +21,4 @@ Offline, codul merge și în [Thonny](https://thonny.org).
 
     index.html          pagina principală, cu lista de laboratoare
     laborator-01.html   Laborator 01 – Prinde mărul
+    laborator-02.html   Laborator 02 – Pong
