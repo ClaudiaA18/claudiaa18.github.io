@@ -19,6 +19,8 @@ Offline, codul merge și în [Thonny](https://thonny.org).
 
 ## Structură
 
-    index.html          pagina principală, cu lista de laboratoare
-    laborator-01.html   Laborator 01 – Prinde mărul
-    laborator-02.html   Laborator 02 – Pong
+```
+index.html          pagina principală, cu lista de laboratoare
+laborator-01.html   Laborator 01 – Prinde mărul
+laborator-02.html   Laborator 02 – Pong
+```
