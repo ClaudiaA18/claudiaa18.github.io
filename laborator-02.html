@@ -79,6 +79,8 @@
   footer { border-top: 1px solid var(--line); margin-top: 50px; padding-top: 10px; font-size: .75em; color: var(--muted); }
   @media (max-width: 1000px) { aside { display: none; } }
   @media print { header.site, aside, .copy { display: none; } details { border: 0; } details > div { display: block; } }
+  .btn { display: inline-block; background: #2b73b7; color: #fff !important; padding: 8px 16px; border-radius: 4px; font-weight: 700; text-decoration: none !important; }
+  .btn:hover { background: #1f5a93; }
 </style>
 </head>
 <body>
@@ -287,6 +289,12 @@
   <li><a href="https://trinket.strivemath.org/embed/python" target="_blank" rel="noopener">Editorul Trinket (în browser)</a></li>
 </ul>
 
+<h3 id="demo">Jocul demo – pentru prezentarea de la început</h3>
+<p>Proiectați jocul complet la începutul orei, ca elevii să vadă ce vor construi.</p>
+<p><a class="btn" id="demoLink" href="https://trinket.strivemath.org/embed/python" target="_blank" rel="noopener">▶ Deschide jocul demo în Trinket</a></p>
+<p class="meta">Se deschide cu codul încărcat: apăsați <b>Run</b>, apoi dați click pe fereastra jocului. Dacă butonul nu merge, copiați codul de mai jos în Trinket.</p>
+<div class="cb" data-code="FULL"></div>
+
 <footer>Laborator 02 · Atelier Python – Pong</footer>
 </main>
 
@@ -331,6 +339,9 @@ let fsz = 19;
 function zoom(d) { fsz = Math.max(14, Math.min(30, fsz + d * 2)); document.documentElement.style.setProperty("--fs", fsz + "px"); }
 let allOpen = false;
 function toggleAll() { allOpen = !allOpen; document.querySelectorAll("details.sol").forEach(d => d.open = allOpen); }
+
+const demo = document.getElementById("demoLink");
+if (demo) demo.href = "https://trinket.strivemath.org/embed/python#code=" + encodeURIComponent(S.FULL);
 
 const list = document.getElementById("tocList");
 const heads = [...document.querySelectorAll("main h2[id], main h3[id], main .ex[id] > h3")];
